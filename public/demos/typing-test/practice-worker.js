@@ -35,33 +35,24 @@ function replay(round, accumulator, weight, source) {
 
 function analyze(transcript) {
     const accumulator = new PracticeAccumulator();
-    const histories = new Map();
     let gameNumber = 0;
 
     const rounds = transcript.rounds.map(round => {
         const completed = Number.isFinite(round.wpm);
 
         if (completed) gameNumber = round.gameNumber ?? gameNumber + 1;
-        return { round, completed, number: completed ? gameNumber : gameNumber + 1 };
+        return { round, number: completed ? gameNumber : gameNumber + 1 };
     });
     const latestGame = Math.max(gameNumber, transcript.completedGames ?? 0);
 
-    for (const { round, completed, number } of rounds) {
+    for (const { round, number } of rounds) {
         const age = Math.max(0, latestGame - number);
         const source = round.wordLimit ?? 0;
 
         replay(round, accumulator, 2 ** (-age / GAME_HALF_LIFE), source);
-        if (!completed) continue;
-        if (!histories.has(source)) histories.set(source, []);
-        const history = histories.get(source);
-        const previous = history.at(-1)?.smoothed;
-        const smoothed = previous === undefined ? round.wpm : (previous + round.wpm) / 2;
-        history.push({ gameNumber: number, wpm: round.wpm, smoothed });
     }
 
-    return { model: accumulator.model(), historyBySource: Object.fromEntries(
-        Array.from(histories, ([source, history]) => [source, history.slice(-40)])
-    ) };
+    return { model: accumulator.model() };
 }
 
 self.onmessage = ({ data }) => {

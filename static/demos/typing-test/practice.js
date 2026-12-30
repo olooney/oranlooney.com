@@ -1,7 +1,8 @@
 const IDLE_MS = 1500;
 const MAX_COST_MS = 2000;
 const MIN_OBSERVATIONS = 120;
-const PRACTICE_SHARE = 0.2;
+const MIN_KEY_WEIGHT = 18;
+const MIN_KEY_CONTEXTS = 3;
 const LETTER = /^[a-z]$/;
 export const PRACTICE_KEY_ROWS = [
     [['`', '~'], ...Array.from('1234567890', (key, index) => [key, '!@#$%^&*()'[index]]), ['-', '_'], ['=', '+']],
@@ -95,7 +96,7 @@ function fitProfile(groups, count, weight) {
         const pair = feature.startsWith('pair:');
 
         if (!pair && !(feature.startsWith('key:') && LETTER.test(feature.slice(4)))) continue;
-        if (column.weight < (pair ? 12 : 18) || (!pair && column.samples.length < 3)) continue;
+        if (column.weight < (pair ? 12 : MIN_KEY_WEIGHT) || (!pair && column.samples.length < MIN_KEY_CONTEXTS)) continue;
 
         const score = column.coefficient;
         const noise = Math.sqrt(variance / column.weight);
@@ -211,7 +212,10 @@ export class PracticeSession {
 }
 
 export function practiceWeights(words, limit, model) {
-    const keys = new Map(model.keys.filter(item => item.score > 0).map(item => [item.key, item.score]));
+    const keys = new Map(Object.entries(model.effects)
+        .filter(([feature, effect]) => feature.startsWith('key:') && LETTER.test(feature.slice(4))
+            && effect.score > 0 && effect.weight >= MIN_KEY_WEIGHT && effect.contexts >= MIN_KEY_CONTEXTS)
+        .map(([feature, effect]) => [feature.slice(4), effect.score]));
     const pairs = new Map(model.pairs.filter(item => item.score > 0).map(item => [item.key, item.score]));
 
     if (!keys.size && !pairs.size) return [];
@@ -224,7 +228,7 @@ export function practiceWeights(words, limit, model) {
         let boost = 0;
 
         for (let index = 0; index < word.length; index++) {
-            boost = Math.max(boost, keys.get(word[index]) ?? 0, pairs.get(word.slice(index, index + 2)) ?? 0);
+            boost = Math.max(boost, keys.get(word[index]) ?? 0, (pairs.get(word.slice(index, index + 2)) ?? 0) / 2);
         }
         total += Math.min(boost, 0.6) / Math.sqrt(rank + 1);
         cumulative.push(total);
@@ -233,10 +237,21 @@ export function practiceWeights(words, limit, model) {
     return total ? cumulative : [];
 }
 
-export function samplePracticeIndex(cumulative, random = Math.random) {
-    if (!cumulative.length || random() >= PRACTICE_SHARE) return null;
+export function samplePracticeIndex(cumulative, random = Math.random, excluded = []) {
+    if (!cumulative.length) return null;
 
-    const target = random() * cumulative.at(-1);
+    const skipped = [...new Set(excluded)].filter(index => index >= 0 && index < cumulative.length)
+        .sort((left, right) => left - right)
+        .map(index => ({ start: cumulative[index - 1] ?? 0, end: cumulative[index] }));
+    const mass = cumulative.at(-1);
+    const total = mass - skipped.reduce((sum, range) => sum + (range.end - range.start), 0);
+    if (total <= Number.EPSILON * mass * (skipped.length + 1)) return null;
+
+    let target = random() * total;
+    for (const { start, end } of skipped) {
+        if (target < start) break;
+        target += end - start;
+    }
     let low = 0;
     let high = cumulative.length - 1;
 

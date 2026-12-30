@@ -1,5 +1,6 @@
-import { PRACTICE_COLUMNS, PRACTICE_KEY_ROWS, PRACTICE_SYMBOLS, practiceWeights, samplePracticeIndex } from './practice.js?v=10';
-import { PracticeTranscript } from './transcript.js?v=12';
+import { PRACTICE_COLUMNS, PRACTICE_KEY_ROWS, PRACTICE_SYMBOLS, practiceWeights, samplePracticeIndex } from './practice.js?v=14';
+import { PracticeTranscript } from './transcript.js?v=13';
+import { GameHistory } from './history.js?v=2';
 
 // --- Gameplay ---
 const TITLE = 'Typing Test';
@@ -21,10 +22,8 @@ const DING_SOUND_CHANNELS = 2;
 const DING_SOUND_VOLUME = 0.75;
 const ERROR_SOUND_CHANNELS = 1;
 const ERROR_SOUND_VOLUME = 1.0;
-const HIGH_SCORE_COOKIE = 'typerBHighScore';
-const COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
-const SOUND_MUTED_COOKIE = 'typerBSoundMuted';
-const OPTIONS_COOKIE = 'typerBOptions';
+const SOUND_MUTED_KEY = 'typerBSoundMuted';
+const OPTIONS_KEY = 'typerBOptions';
 const SOUND_BUTTON_WIDTH = 132;
 const SOUND_BUTTON_HEIGHT = 32;
 const SOUND_BUTTON_MARGIN = 16;
@@ -79,57 +78,36 @@ function isPrintableKey(e) {
     return e.key.length === 1;
 }
 
-function highScoreCookie({ minutes, wordLimit, distribution }) {
-    const source = WORD_LIMITS.includes(wordLimit) ? `${wordLimit}-${distribution}` : wordLimit || 'sentences';
-    const duration = minutes < 1 ? `${Math.round(minutes * 60)}s` : minutes;
-
-    return `${HIGH_SCORE_COOKIE}-${duration}-${source}`;
-}
-
-function readHighScore(configuration) {
-    const cookies = document.cookie ? document.cookie.split('; ') : [];
-    const prefix = `${highScoreCookie(configuration)}=`;
-    const cookie = cookies.find(c => c.startsWith(prefix));
-
-    if (!cookie) return 0;
-
-    const value = Number(cookie.slice(prefix.length));
-
-    return Number.isFinite(value) ? value : 0;
-}
-
-function writeHighScore(configuration, score) {
-    document.cookie = `${highScoreCookie(configuration)}=${score}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
-}
-
 function readSoundMuted() {
-    const cookies = document.cookie ? document.cookie.split('; ') : [];
-    const prefix = `${SOUND_MUTED_COOKIE}=`;
-
-    return cookies.some(cookie => cookie === `${prefix}true`);
+    try {
+        return localStorage.getItem(SOUND_MUTED_KEY) === 'true';
+    } catch {
+        return false;
+    }
 }
 
 function writeSoundMuted(muted) {
-    document.cookie = `${SOUND_MUTED_COOKIE}=${muted}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
+    savePreference(SOUND_MUTED_KEY, muted);
 }
 
 function readSavedOptions() {
-    const prefix = `${OPTIONS_COOKIE}=`;
-    const cookie = document.cookie.split('; ').find(entry => entry.startsWith(prefix));
-
-    if (!cookie) return {};
-
     try {
-        return JSON.parse(decodeURIComponent(cookie.slice(prefix.length)));
+        return JSON.parse(localStorage.getItem(OPTIONS_KEY)) ?? {};
     } catch {
         return {};
     }
 }
 
 function writeSavedOptions(values) {
-    const encoded = encodeURIComponent(JSON.stringify(values));
+    savePreference(OPTIONS_KEY, values);
+}
 
-    document.cookie = `${OPTIONS_COOKIE}=${encoded}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
+function savePreference(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+        // The current selection remains available in memory.
+    }
 }
 
 function promptThrobAlpha(frame) {
@@ -182,6 +160,10 @@ function countWordsWithMistakes(typed, target) {
     }
 
     return count;
+}
+
+function countAttemptedWords(typed, target) {
+    return target.slice(0, typed.length).match(/\S+/g)?.length ?? 0;
 }
 
 function completedWordHasMistake(typed, target) {
@@ -524,6 +506,7 @@ class Game {
         this.hardWordLoadError = false;
         this.practiceResult = null;
         this.transcript = new PracticeTranscript(result => { this.practiceResult = result; });
+        this.history = new GameHistory();
         this.options = new CanvasOptions([
             {
                 key: 'wordLimit',
@@ -627,6 +610,7 @@ class Game {
 
         this.recentWords.push(word);
         if (this.recentWords.length > RECENT_WORD_LIMIT) this.recentWords.shift();
+        this.targetNextWord = !this.targetNextWord;
 
         return word;
     }
@@ -637,7 +621,7 @@ class Game {
         if (wordLimit === 'hard-words') return randomItem(this.hardWords);
         if (wordLimit === 'passwords') return passwordPrompt();
 
-        if (this.isDynamicRound() && this.practiceResult) {
+        if (this.targetNextWord && this.isDynamicRound() && this.practiceResult) {
             const { model } = this.practiceResult;
 
             if (model !== this.samplingModel) {
@@ -645,7 +629,8 @@ class Game {
                 this.practiceCumulative = practiceWeights(this.commonWords, wordLimit, model);
             }
 
-            const index = samplePracticeIndex(this.practiceCumulative);
+            const excluded = this.recentWords.map(word => this.commonWords.indexOf(word));
+            const index = samplePracticeIndex(this.practiceCumulative, Math.random, excluded);
 
             if (index !== null) return this.commonWords[index];
         }
@@ -705,6 +690,7 @@ class Game {
         this.roundOptions = { ...this.options.values };
         this.gameFrames = Math.round(this.roundOptions.minutes * FRAMES_PER_MINUTE);
         this.recentWords = [];
+        this.targetNextWord = false;
         this.timerStarted = false;
         this.titleScreen = true;
         this.gameOver = false;
@@ -718,6 +704,8 @@ class Game {
         this.typedLine = '';
         this.completedCorrectChars = 0;
         this.keystrokeErrors = 0;
+        this.keyAttempts = 0;
+        this.completedWordAttempts = 0;
         this.incorrectWords = 0;
         this.finalWpm = 0;
         this.previousHighScore = 0;
@@ -815,16 +803,23 @@ class Game {
         this.gameOver = true;
         this.paused = false;
         this.gameOverFrame = this.frame;
-        this.finalWpm = this.computeWpm();
+        const characters = this.creditedCharacters(lines.current.text);
+        const duration = this.activeSeconds();
+        const { wordLimit, distribution } = this.roundOptions;
+
+        this.finalWpm = this.computeWpm(characters, duration);
         this.incorrectWords += countWordsWithMistakes(this.typedLine, lines.current.text);
+        const game = { timestamp: new Date().toISOString(), duration, seconds: this.gameFrames * 60 / FRAMES_PER_MINUTE,
+            wordLimit, distribution: WORD_LIMITS.includes(wordLimit) ? distribution : null, characters, wpm: this.finalWpm,
+            keyAttempts: this.keyAttempts, keyErrors: this.keystrokeErrors,
+            wordAttempts: this.completedWordAttempts + countAttemptedWords(this.typedLine, lines.current.text), wordErrors: this.incorrectWords };
+        if (!this.isDynamicRound()) {
+            this.previousHighScore = this.history.best(game);
+            this.newHighScore = this.finalWpm > this.previousHighScore;
+        }
+        this.history.add(game);
         this.transcript.end(this.finalWpm);
         this.transcript.save(true);
-        if (!this.isDynamicRound()) {
-            this.previousHighScore = readHighScore(this.roundOptions);
-            this.newHighScore = this.finalWpm > this.previousHighScore;
-
-            if (this.newHighScore) writeHighScore(this.roundOptions, this.finalWpm);
-        }
 
         if (!this.roundOptions.wordLimit) {
             this.nextGameStartIndex = this.firstFreshSentenceIndex(lines.next.end);
@@ -848,6 +843,7 @@ class Game {
         const wordErrors = countWordsWithMistakes(this.typedLine, lines.current.text);
 
         this.incorrectWords += wordErrors;
+        this.completedWordAttempts += countAttemptedWords(this.typedLine, lines.current.text);
         this.completedCorrectChars += countCreditedCharacters(this.typedLine, lines.current.text);
         this.lineStart = lines.next.start;
         this.typedLine = '';
@@ -918,13 +914,16 @@ class Game {
         }
     }
 
-    computeWpm() {
-        const playFrames = Math.min(this.playFrames, this.gameFrames);
-        const minutes = Math.max(playFrames / FRAMES_PER_MINUTE, 1 / 60);
-        const lineText = this.visibleLines().current.text;
-        const currentCorrectChars = countCreditedCharacters(this.typedLine, lineText);
+    activeSeconds() {
+        return Math.min(this.playFrames, this.gameFrames) * 60 / FRAMES_PER_MINUTE;
+    }
 
-        return Math.round(((this.completedCorrectChars + currentCorrectChars) / KEYS_PER_WORD) / minutes);
+    creditedCharacters(text = this.visibleLines().current.text) {
+        return this.completedCorrectChars + countCreditedCharacters(this.typedLine, text);
+    }
+
+    computeWpm(characters = this.creditedCharacters(), duration = this.activeSeconds()) {
+        return Math.round(characters / KEYS_PER_WORD * 60 / Math.max(duration, 1));
     }
 
     timeLeftFrames() {
@@ -1243,7 +1242,7 @@ class Game {
     }
 
     canViewAnalysis() {
-        return !this.isRoundInProgress() && (this.transcript.count > 0 || this.transcript.busy);
+        return !this.isRoundInProgress() && (this.history.games.length > 0 || this.transcript.count > 0 || this.transcript.busy);
     }
 
     resetPracticeBounds() {
@@ -1251,7 +1250,7 @@ class Game {
     }
 
     analysisTabs() {
-        const labels = ['Keyboard', 'Progress', 'Other Factors'];
+        const labels = ['Stats', 'Progress', 'Keyboard', 'Other Factors'];
         const width = 124;
         const gap = 8;
         const left = (this.width - labels.length * width - (labels.length - 1) * gap) / 2;
@@ -1311,9 +1310,15 @@ class Game {
             return;
         }
 
-        const values = history.flatMap(point => [point.wpm, point.smoothed]);
-        const minimum = Math.max(0, Math.floor(Math.min(...values) / 5) * 5 - 5);
-        const maximum = Math.ceil(Math.max(...values) / 5) * 5 + 5;
+        let lowest = Infinity;
+        let highest = -Infinity;
+        for (const { wpm, smoothed } of history) {
+            lowest = Math.min(lowest, wpm, smoothed);
+            highest = Math.max(highest, wpm, smoothed);
+        }
+
+        const minimum = Math.max(0, Math.floor(lowest / 5) * 5 - 5);
+        const maximum = Math.ceil(highest / 5) * 5 + 5;
         const lastIndex = history.length - 1;
         const yAt = value => bottom - (value - minimum) / (maximum - minimum) * (bottom - top);
         const xAt = index => lastIndex ? left + index / lastIndex * (right - left) : (left + right) / 2;
@@ -1611,6 +1616,47 @@ class Game {
         this.ctx.fillText('Analyzing data...', center, middle + 15);
     }
 
+    drawPracticeStats() {
+        const { today, allTime } = this.history.stats();
+        const duration = seconds => {
+            const whole = Math.round(seconds);
+            const hours = Math.floor(whole / 3600);
+            const minutes = Math.floor(whole / 60) % 60;
+            const remainder = whole % 60;
+
+            return hours ? `${hours}h ${minutes}m ${remainder}s` : `${minutes}m ${remainder}s`;
+        };
+        const decimal = value => value === null ? '-' : value.toLocaleString('en-US', { maximumFractionDigits: 1 });
+        const rate = value => value === null ? '-' : `${(100 * value).toFixed(1)}%`;
+        const rows = [
+            ['Duration', stats => duration(stats.duration)],
+            ['Standard words', stats => decimal(stats.words)],
+            ['Average WPM', stats => decimal(stats.average)],
+            ['Best WPM', stats => decimal(stats.best)],
+            ['Key error rate', stats => rate(stats.keyRate)],
+            ['Word error rate', stats => rate(stats.wordRate)],
+        ];
+        const columns = [[468, 'Today', today], [676, 'All time', allTime]];
+
+        this.ctx.textAlign = 'right';
+        this.ctx.fillStyle = COLOR_TEXT;
+        this.ctx.font = 'bold 16px monospace';
+        for (const [x, label] of columns) this.ctx.fillText(label, x, 135);
+        this.ctx.fillStyle = COLOR_DISABLED_BORDER;
+        this.ctx.fillRect(100, 154, 576, 1);
+        this.ctx.font = '16px monospace';
+        rows.forEach(([label, format], index) => {
+            const y = 179 + index * 34;
+
+            this.ctx.textAlign = 'left';
+            this.ctx.fillStyle = COLOR_DIM;
+            this.ctx.fillText(label, 100, y);
+            this.ctx.textAlign = 'right';
+            this.ctx.fillStyle = COLOR_TEXT;
+            for (const [x, , stats] of columns) this.ctx.fillText(format(stats), x, y);
+        });
+    }
+
     drawAnalysis() {
         const model = this.practiceResult?.model;
         const center = this.width / 2;
@@ -1620,13 +1666,15 @@ class Game {
         this.ctx.textBaseline = 'middle';
         this.drawAnalysisTabs();
 
-        if (this.transcript.busy) {
-            this.drawAnalysisLoading();
+        if (this.analysisTab === 'Stats') {
+            this.drawPracticeStats();
         } else if (this.analysisTab === 'Progress') {
             for (const button of this.progressSourceButtons()) {
                 this.drawButton(button, button.label, { selected: this.progressSource === button.value });
             }
-            this.drawPracticeTrend(this.practiceResult?.historyBySource[this.progressSource] ?? []);
+            this.drawPracticeTrend(this.history.progress(this.progressSource));
+        } else if (this.transcript.busy) {
+            this.drawAnalysisLoading();
         } else if (this.analysisTab === 'Keyboard') {
             this.drawPracticeKeyboard(model?.effects ?? {});
             if (!this.transcript.busy && !Object.keys(model?.effects ?? {}).length) {
@@ -1653,7 +1701,7 @@ class Game {
         if (!this.canViewAnalysis()) return;
 
         this.confirmPracticeReset = false;
-        this.analysisTab = 'Keyboard';
+        this.analysisTab = 'Stats';
         this.progressSource = this.options.values.wordLimit;
         this.analysisOpen = true;
     }
@@ -1769,7 +1817,7 @@ class Game {
 
         if (this.analysisOpen) {
             const tab = this.analysisTabs().find(bounds => containsPoint(bounds, x, y));
-            const source = !this.transcript.busy && this.analysisTab === 'Progress'
+            const source = this.analysisTab === 'Progress'
                 && this.progressSourceButtons().find(bounds => containsPoint(bounds, x, y));
 
             if (tab) {
@@ -1930,6 +1978,7 @@ class Game {
         if (!isPrintableKey(e)) return;
 
         e.preventDefault();
+        this.keyAttempts++;
 
         const range = this.currentWordRange(currentText);
         const nextWordFirstCharacter = this.nextWordFirstCharacter(currentText, range);

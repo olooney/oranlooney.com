@@ -1,7 +1,7 @@
 const STORAGE_KEY = 'typing-test-transcript-v1';
 const ANALYSIS_STORAGE_KEY = 'typing-test-analysis-v1';
 const DATA_COLLECTION_VERSION = 1;
-const ANALYSIS_VERSION = 8;
+const ANALYSIS_VERSION = 9;
 const KEY_LIMIT = 100000;
 const SAVE_INTERVAL_MS = 10000;
 const IDLE_MS = 1500;
@@ -70,7 +70,7 @@ export class PracticeTranscript {
             const cached = JSON.parse(localStorage.getItem(ANALYSIS_STORAGE_KEY));
             const result = cached?.result;
 
-            if (cached?.version === ANALYSIS_VERSION && result?.model && result.historyBySource) {
+            if (cached?.version === ANALYSIS_VERSION && result?.model) {
                 this.onResult(result);
                 return true;
             } else {
@@ -201,7 +201,7 @@ export class PracticeTranscript {
 
         try {
             if (!this.worker) {
-                this.worker = new Worker(new URL('./practice-worker.js?v=10', import.meta.url), { type: 'module' });
+                this.worker = new Worker(new URL('./practice-worker.js?v=11', import.meta.url), { type: 'module' });
                 this.worker.onmessage = ({ data }) => {
                     this.busy = false;
                     if (data.model) {
