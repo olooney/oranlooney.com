@@ -13,6 +13,7 @@ build/
 develop-eggs/
 dist/
 !/static/demos/typing-test/vendor/clackety-0.4.0/dist/
+!/public/demos/typing-test/vendor/clackety-0.4.0/dist/
 downloads/
 eggs/
 .eggs/
