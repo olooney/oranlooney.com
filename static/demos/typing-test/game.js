@@ -1,3 +1,6 @@
+import { PRACTICE_COLUMNS, PRACTICE_KEY_ROWS, PRACTICE_SYMBOLS, practiceWeights, samplePracticeIndex } from './practice.js?v=10';
+import { PracticeTranscript } from './transcript.js?v=12';
+
 // --- Gameplay ---
 const TITLE = 'Typing Test';
 const TICK_RATE = 1000 / 60;
@@ -36,7 +39,7 @@ const CLACKETY_CREDIT = 'Keyboard sounds courtesy of ';
 const DING_SOUND = '../font-wars/resources/sounds/91924__Benboncan__Till_With_Bell.ogg';
 const ERROR_SOUND = '../font-wars/resources/sounds/476177__unadamlar__wrong-choice.wav';
 const SENTENCE_FILES = Array.from({ length: 20 }, (_, i) => `data/sentences-${String(i + 1).padStart(2, '0')}.txt`);
-const COMMON_WORDS_FILE = 'data/common-words.json?v=2';
+const COMMON_WORDS_FILE = 'data/common-words.json?v=3';
 const HARD_WORDS_FILE = '../font-wars/resources/words.txt';
 const WORD_LIMITS = [250, 500, 1000, 2000];
 const RECENT_WORD_LIMIT = 5;
@@ -46,7 +49,7 @@ const PASSWORD_CHAR_GROUPS = [
     'abcdefghijklmnopqrstuvwxyz',
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
     '0123456789',
-    "`~!@#$%^&*()_-=+[{]}\\|;:'\",<.>/?",
+    PRACTICE_SYMBOLS,
 ];
 const PASSWORD_CHARACTERS = PASSWORD_CHAR_GROUPS.join('');
 const ZIPF_TOTALS = Array.from({ length: WORD_LIMITS.at(-1) }, (_, index) => 1 / (index + 1));
@@ -74,10 +77,6 @@ function hasModifierKey(e) {
 
 function isPrintableKey(e) {
     return e.key.length === 1;
-}
-
-function isResumeKey(e) {
-    return isPrintableKey(e) || e.key === 'Backspace' || e.key === 'Enter' || e.key === 'Escape';
 }
 
 function highScoreCookie({ minutes, wordLimit, distribution }) {
@@ -355,17 +354,18 @@ function containsPoint(bounds, x, y) {
     return x >= bounds.x && x <= bounds.x + bounds.width && y >= bounds.y && y <= bounds.y + bounds.height;
 }
 
-function drawCanvasButton(ctx, bounds, label, { selected = false, focused = false, disabled = false } = {}) {
+function drawCanvasButton(ctx, bounds, label, { selected = false, disabled = false, quiet = false, hovered = false } = {}) {
     const { x, y, width, height } = bounds;
+    const activeHover = hovered && !disabled;
 
     ctx.save();
-    ctx.fillStyle = selected && !disabled ? COLOR_TEXT : COLOR_BG;
+    ctx.fillStyle = selected && !disabled ? (activeHover ? '#292929' : COLOR_TEXT) : (activeHover ? '#f2f2f2' : COLOR_BG);
     ctx.fillRect(x, y, width, height);
-    ctx.strokeStyle = disabled ? COLOR_DISABLED_BORDER : COLOR_TEXT;
-    ctx.lineWidth = focused ? 3 : 1;
+    ctx.strokeStyle = disabled || (quiet && !activeHover) ? COLOR_DISABLED_BORDER : COLOR_TEXT;
+    ctx.lineWidth = 1;
     ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
-    ctx.fillStyle = disabled ? COLOR_INACTIVE : selected ? COLOR_BG : COLOR_TEXT;
-    ctx.font = 'bold 14px monospace';
+    ctx.fillStyle = disabled ? COLOR_INACTIVE : selected ? COLOR_BG : quiet && !activeHover ? COLOR_DIM : COLOR_TEXT;
+    ctx.font = quiet ? '14px monospace' : 'bold 14px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, x + width / 2, y + height / 2, width - 12);
@@ -383,7 +383,6 @@ class CanvasOptions {
             return [row.key, choice?.value ?? row.defaultValue ?? row.choices[0].value];
         }));
         this.open = false;
-        this.focus = 0;
     }
 
     select(row, value) {
@@ -409,7 +408,7 @@ class CanvasOptions {
         const rows = this.rows;
         const labels = [];
         let top = 110;
-        const buttons = rows.flatMap((row, rowIndex) => {
+        const buttons = rows.flatMap(row => {
             const rowTop = top;
             const disabled = !this.isEnabled(row);
             const columns = row.breakAt ? Math.max(row.breakAt, row.choices.length - row.breakAt) : row.choices.length;
@@ -425,7 +424,6 @@ class CanvasOptions {
                 return {
                     ...choice,
                     row,
-                    rowIndex,
                     disabled,
                     bounds: { x: 222 + column * (buttonWidth + 8), y: rowTop + (wrapped ? 40 : 0), width: buttonWidth, height: 32 },
                 };
@@ -440,8 +438,8 @@ class CanvasOptions {
         const linkWidth = ctx.measureText(CLACKETY_WEBSITE).width;
         ctx.restore();
 
-        buttons.push({ href: CLACKETY_WEBSITE, creditX, rowIndex: rows.length, bounds: { x: linkX, y: top - 12, width: linkWidth, height: 20 } });
-        buttons.push({ label: 'Done', rowIndex: rows.length + 1, bounds: { x: 222, y: top + 36, width: 114, height: 32 } });
+        buttons.push({ href: CLACKETY_WEBSITE, creditX, bounds: { x: linkX, y: top - 12, width: linkWidth, height: 20 } });
+        buttons.push({ label: 'Done', bounds: { x: 222, y: top + 36, width: 114, height: 32 } });
         return { buttons, labels };
     }
 
@@ -459,14 +457,10 @@ class CanvasOptions {
         ctx.fillStyle = '#0645ad';
         ctx.fillText(button.href, x, textY);
         ctx.fillRect(x, textY + 7, width, 1);
-        if (this.focus === button.rowIndex) {
-            ctx.strokeStyle = ctx.fillStyle;
-            ctx.strokeRect(x - 2.5, y + 0.5, width + 5, height);
-        }
         ctx.restore();
     }
 
-    draw(ctx) {
+    draw(ctx, isHovered) {
         const { buttons, labels } = this.layout(ctx);
 
         ctx.save();
@@ -483,6 +477,7 @@ class CanvasOptions {
 
         for (const button of buttons) {
             if (button.href) {
+                isHovered(button.bounds);
                 this.drawCredit(ctx, button);
                 continue;
             }
@@ -491,8 +486,8 @@ class CanvasOptions {
 
             drawCanvasButton(ctx, button.bounds, button.label, {
                 selected,
-                focused: !button.disabled && this.focus === button.rowIndex && (selected || !button.row),
                 disabled: button.disabled,
+                hovered: !button.disabled && isHovered(button.bounds),
             });
         }
     }
@@ -502,13 +497,12 @@ class CanvasOptions {
 
         if (!button || button.disabled) return;
         if (button.href) {
-            if (this.focus === button.rowIndex) this.focus--;
             this.openCredit();
         } else if (button.row) {
-            this.focus = button.rowIndex;
             this.select(button.row, button.value);
         } else {
             this.open = false;
+            return true;
         }
     }
 
@@ -516,46 +510,6 @@ class CanvasOptions {
         window.open(CLACKETY_WEBSITE, '_blank', 'noopener,noreferrer');
     }
 
-    keydown(event) {
-        const rows = this.rows;
-        const row = rows[this.focus];
-        const creditFocused = this.focus === rows.length;
-
-        switch (event.key) {
-            case 'ArrowUp':
-            case 'ArrowDown': {
-                const direction = event.key === 'ArrowUp' ? -1 : 1;
-                let next = this.focus + direction;
-
-                while (rows[next] && !this.isEnabled(rows[next])) next += direction;
-                if (next >= 0 && next <= rows.length + 1) this.focus = next;
-                break;
-            }
-            case 'ArrowLeft':
-            case 'ArrowRight': {
-                if (!row) break;
-
-                const direction = event.key === 'ArrowLeft' ? -1 : 1;
-                const current = row.choices.findIndex(choice => choice.value === this.values[row.key]);
-                const next = Math.max(0, Math.min(row.choices.length - 1, current + direction));
-
-                this.select(row, row.choices[next].value);
-                break;
-            }
-            case ' ':
-            case 'Enter':
-                if (creditFocused) this.openCredit();
-                else if (event.key === 'Enter' || !row) this.open = false;
-                break;
-            case 'Escape':
-                this.open = false;
-                break;
-            default:
-                return;
-        }
-
-        event.preventDefault();
-    }
 }
 
 class Game {
@@ -568,6 +522,8 @@ class Game {
         this.wordLoadError = false;
         this.hardWords = [];
         this.hardWordLoadError = false;
+        this.practiceResult = null;
+        this.transcript = new PracticeTranscript(result => { this.practiceResult = result; });
         this.options = new CanvasOptions([
             {
                 key: 'wordLimit',
@@ -583,7 +539,11 @@ class Game {
             {
                 key: 'distribution',
                 label: 'Distribution',
-                choices: [{ value: 'zipf', label: 'Natural' }, { value: 'uniform', label: 'Uniform' }],
+                choices: [
+                    { value: 'zipf', label: 'Natural' },
+                    { value: 'uniform', label: 'Uniform' },
+                    { value: 'dynamic', label: 'Dynamic' },
+                ],
                 when: ({ wordLimit }) => WORD_LIMITS.includes(wordLimit),
             },
             {
@@ -677,6 +637,19 @@ class Game {
         if (wordLimit === 'hard-words') return randomItem(this.hardWords);
         if (wordLimit === 'passwords') return passwordPrompt();
 
+        if (this.isDynamicRound() && this.practiceResult) {
+            const { model } = this.practiceResult;
+
+            if (model !== this.samplingModel) {
+                this.samplingModel = model;
+                this.practiceCumulative = practiceWeights(this.commonWords, wordLimit, model);
+            }
+
+            const index = samplePracticeIndex(this.practiceCumulative);
+
+            if (index !== null) return this.commonWords[index];
+        }
+
         const roll = Math.random();
 
         if (distribution === 'uniform') return this.commonWords[Math.floor(roll * wordLimit)];
@@ -721,6 +694,12 @@ class Game {
     }
 
     reset() {
+        this.transcript.end();
+        this.transcript.save();
+        this.samplingModel = null;
+        this.options.open = false;
+        this.analysisOpen = false;
+        this.confirmPracticeReset = false;
         this.frame = 0;
         this.playFrames = 0;
         this.roundOptions = { ...this.options.values };
@@ -751,6 +730,7 @@ class Game {
         keypressSounds.stopPreview();
         this.reset();
         this.titleScreen = false;
+        this.transcript.start(this.roundOptions.wordLimit, Math.round(this.roundOptions.minutes * 60));
         this.startIndex = this.nextGameStartIndex;
         this.streamNextSentenceIndex = this.startIndex;
         this.ensureStreamLength(0);
@@ -825,6 +805,10 @@ class Game {
         return { current, next };
     }
 
+    isDynamicRound() {
+        return WORD_LIMITS.includes(this.roundOptions.wordLimit) && this.roundOptions.distribution === 'dynamic';
+    }
+
     finishGame() {
         const lines = this.visibleLines();
 
@@ -833,11 +817,13 @@ class Game {
         this.gameOverFrame = this.frame;
         this.finalWpm = this.computeWpm();
         this.incorrectWords += countWordsWithMistakes(this.typedLine, lines.current.text);
-        this.previousHighScore = readHighScore(this.roundOptions);
-        this.newHighScore = this.finalWpm > this.previousHighScore;
+        this.transcript.end(this.finalWpm);
+        this.transcript.save(true);
+        if (!this.isDynamicRound()) {
+            this.previousHighScore = readHighScore(this.roundOptions);
+            this.newHighScore = this.finalWpm > this.previousHighScore;
 
-        if (this.newHighScore) {
-            writeHighScore(this.roundOptions, this.finalWpm);
+            if (this.newHighScore) writeHighScore(this.roundOptions, this.finalWpm);
         }
 
         if (!this.roundOptions.wordLimit) {
@@ -957,6 +943,8 @@ class Game {
         if (this.titleScreen || this.gameOver || this.paused) return;
 
         this.paused = true;
+        this.transcript.breakTiming();
+        this.transcript.save();
     }
 
     resumeGame() {
@@ -1040,7 +1028,7 @@ class Game {
         this.ctx.fillRect(barX, wpmBarY, barW, barH);
         this.ctx.fillStyle = COLOR_BAR;
         this.ctx.fillRect(barX, wpmBarY, Math.round(barW * wpmFraction), barH);
-        this.ctx.fillStyle = COLOR_BAD;
+        this.ctx.fillStyle = '#d4d4d4';
         this.ctx.fillRect(Math.round(tickX) - 1, wpmBarY - 4, 2, barH + 8);
 
         this.ctx.fillStyle = COLOR_BAR_EMPTY;
@@ -1224,8 +1212,10 @@ class Game {
         y += scoreFont * 1.4;
         this.ctx.fillText(`WORD ERRORS: ${this.incorrectWords}`, scoreBoxRight, y);
         y += scoreFont * 1.4;
-        this.ctx.fillStyle = COLOR_DIM;
-        this.ctx.fillText(`PREVIOUS BEST: ${this.previousHighScore}`, scoreBoxRight, y);
+        if (!this.isDynamicRound()) {
+            this.ctx.fillStyle = COLOR_DIM;
+            this.ctx.fillText(`PREVIOUS BEST: ${this.previousHighScore}`, scoreBoxRight, y);
+        }
 
         if (this.newHighScore) {
             y += scoreFont * 1.6;
@@ -1242,6 +1232,430 @@ class Game {
         }
 
         this.ctx.restore();
+    }
+
+    analysisButtonBounds() {
+        return { ...this.soundButtonBounds(), x: SOUND_BUTTON_MARGIN };
+    }
+
+    isRoundInProgress() {
+        return !this.titleScreen && !this.gameOver;
+    }
+
+    canViewAnalysis() {
+        return !this.isRoundInProgress() && (this.transcript.count > 0 || this.transcript.busy);
+    }
+
+    resetPracticeBounds() {
+        return { x: this.width - 132, y: this.height - 36, width: 116, height: 26 };
+    }
+
+    analysisTabs() {
+        const labels = ['Keyboard', 'Progress', 'Other Factors'];
+        const width = 124;
+        const gap = 8;
+        const left = (this.width - labels.length * width - (labels.length - 1) * gap) / 2;
+
+        return labels.map((label, index) => ({ label, x: left + index * (width + gap), y: 60, width, height: 22 }));
+    }
+
+    drawAnalysisTabs() {
+        const tabs = this.analysisTabs();
+        const bottom = tabs[0].y + tabs[0].height - 1;
+        const margin = SOUND_BUTTON_MARGIN;
+
+        this.ctx.save();
+        this.ctx.fillStyle = COLOR_TEXT;
+        this.ctx.fillRect(margin, bottom, this.width - 2 * margin, 1);
+        for (const tab of tabs) {
+            const { label, x, y, width, height } = tab;
+            const selected = this.analysisTab === label;
+            const hovered = !selected && this.isControlHovered(tab);
+
+            if (hovered) {
+                this.ctx.fillStyle = '#f2f2f2';
+                this.ctx.fillRect(x, y, width, height - 1);
+            }
+            if (selected) {
+                this.ctx.strokeStyle = COLOR_TEXT;
+                this.ctx.lineWidth = 1;
+                this.ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+                this.ctx.fillStyle = COLOR_BG;
+                this.ctx.fillRect(x + 1, bottom, width - 2, 1);
+            }
+            this.ctx.fillStyle = selected || hovered ? COLOR_TEXT : COLOR_DIM;
+            this.ctx.font = selected ? 'bold 14px monospace' : '14px monospace';
+            this.ctx.fillText(label, x + width / 2, y + height / 2);
+        }
+        this.ctx.restore();
+    }
+
+    progressSourceButtons() {
+        const choices = this.options.rows.find(row => row.key === 'wordLimit').choices;
+        const step = 108;
+        const left = (this.width - choices.length * step + 4) / 2;
+
+        return choices.map((choice, index) => ({ ...choice, x: left + index * step, y: 100, width: step - 4, height: 24 }));
+    }
+
+    drawPracticeTrend(history) {
+        const left = 90;
+        const right = this.width - 36;
+        const top = 150;
+        const bottom = this.height - 85;
+
+        this.ctx.font = '14px monospace';
+        this.ctx.fillStyle = COLOR_DIM;
+        if (!history.length) {
+            this.ctx.fillText('No completed games', this.width / 2, (top + bottom) / 2);
+            return;
+        }
+
+        const values = history.flatMap(point => [point.wpm, point.smoothed]);
+        const minimum = Math.max(0, Math.floor(Math.min(...values) / 5) * 5 - 5);
+        const maximum = Math.ceil(Math.max(...values) / 5) * 5 + 5;
+        const lastIndex = history.length - 1;
+        const yAt = value => bottom - (value - minimum) / (maximum - minimum) * (bottom - top);
+        const xAt = index => lastIndex ? left + index / lastIndex * (right - left) : (left + right) / 2;
+
+        this.ctx.fillStyle = '#e5e5e5';
+        for (let tick = 1; tick <= 3; tick++) {
+            const y = Math.round(top + tick * (bottom - top) / 4);
+
+            this.ctx.fillRect(left, y, right - left, 1);
+        }
+        this.ctx.fillStyle = COLOR_DIM;
+        this.ctx.fillRect(left, top, 1, bottom - top + 1);
+        for (let tick = 0; tick <= 4; tick++) {
+            this.ctx.fillRect(left - 5, Math.round(top + tick * (bottom - top) / 4), 5, 1);
+        }
+
+        this.ctx.strokeStyle = '#888888';
+        this.ctx.lineWidth = 2;
+        this.ctx.beginPath();
+        history.forEach((point, index) => {
+            const x = xAt(index);
+
+            if (index === 0) this.ctx.moveTo(x, yAt(point.smoothed));
+            else this.ctx.lineTo(x, yAt(point.smoothed));
+        });
+        this.ctx.stroke();
+        this.ctx.fillStyle = '#000000';
+        history.forEach((point, index) => {
+            this.ctx.beginPath();
+            this.ctx.arc(xAt(index), yAt(point.wpm), 3, 0, Math.PI * 2);
+            this.ctx.fill();
+        });
+        this.ctx.fillStyle = COLOR_DIM;
+        this.ctx.textAlign = 'left';
+        if (lastIndex) this.ctx.fillText('Game 1', left, bottom + 17);
+        this.ctx.textAlign = lastIndex ? 'right' : 'center';
+        this.ctx.fillText(`Game ${history.length}`, xAt(lastIndex), bottom + 17);
+        this.ctx.textAlign = 'right';
+        this.ctx.fillText(`${maximum} WPM`, left - 10, top);
+        this.ctx.fillText(`${minimum} WPM`, left - 10, bottom);
+    }
+
+    drawPracticeBar(x, y, effect, { maximum = 0.4, centerline = true, heightLimit = 10, width = 24 } = {}) {
+        if (effect?.score && maximum > 0) {
+            const height = Math.min(Math.abs(effect.score) / maximum, 1) * heightLimit;
+
+            this.ctx.fillStyle = effect.score < 0 ? '#a8dfaf' : '#f4b3b3';
+            this.ctx.fillRect(x - width / 2, effect.score < 0 ? y - height : y, width, height);
+        }
+        if (centerline) {
+            this.ctx.fillStyle = COLOR_DISABLED_BORDER;
+            this.ctx.fillRect(x - width / 2, y, width, 1);
+        }
+    }
+
+    practiceKeyboardItems(effects) {
+        const left = 64;
+        const top = 113;
+        const step = 49;
+        const stagger = [-step, 24, 38, 62];
+        const items = [];
+
+        PRACTICE_KEY_ROWS.forEach((keys, row) => {
+            const y = top + row * 56;
+
+            for (const [column, key] of keys.entries()) {
+                const paired = Array.isArray(key);
+                const label = paired ? key.join('') : key.toUpperCase();
+                const base = paired ? key[0] : key;
+                const x = left + column * step + stagger[row];
+
+                items.push({ letter: label, name: label, effect: effects[`key:${base}`],
+                    bounds: { x, y, width: 44, height: 48 } });
+            }
+
+            items.push({ name: ['Number row', 'Top letter row', 'Home row', 'Bottom row'][row], effect: effects[`row:${row}`],
+                guide: { x: left + stagger[row] + 22, y: y + 24 },
+                bounds: { x: 734, y, width: 32, height: 48 } });
+        });
+
+        const summaryStagger = stagger[3] + 10;
+
+        for (const [slot, [base]] of PRACTICE_KEY_ROWS[0].entries()) {
+            const column = PRACTICE_COLUMNS.findIndex(keys => keys.startsWith(base));
+            if (column === -1) continue;
+
+            const center = left + summaryStagger + (slot - 1) * step + 22;
+
+            items.push({ name: `Column ${slot}`, effect: effects[`column:${column}`],
+                guide: { x: left + stagger[0] + slot * step + 22, y: top + 24 },
+                bounds: { x: center - 10, y: top + 224, width: 20, height: 42 } });
+        }
+
+        const columns = items.filter(item => item.name.startsWith('Column '));
+        for (const [name, group] of [['Left hand', columns.slice(0, 5)], ['Right hand', columns.slice(5)]]) {
+            const start = group[0].bounds.x;
+            const last = group.at(-1).bounds;
+            const end = last.x + last.width;
+            let count = 0;
+            let weight = 0;
+            let weightedScore = 0;
+
+            for (const { effect } of group) {
+                if (!effect) continue;
+
+                count += effect.count;
+                weight += effect.weight;
+                weightedScore += effect.weight * effect.score;
+            }
+
+            items.push({ name, brace: { start, end, y: 386 }, effect: weight > 0 ? { count, weight, score: weightedScore / weight } : null,
+                bounds: { x: (start + end) / 2 - 30, y: 404, width: 60, height: 40 } });
+        }
+
+        for (const item of items) {
+            if (!item.effect || item.effect.weight < 18 || (item.letter && item.effect.contexts < 3)) item.effect = null;
+        }
+
+        return items;
+    }
+
+    drawPracticeKeyboard(effects) {
+        const items = this.practiceKeyboardItems(effects);
+        const maximum = Math.max(0, ...items.map(item => Math.abs(item.effect?.score ?? 0)));
+        const heightLimit = 20;
+
+        this.ctx.strokeStyle = '#e3e3e3';
+        this.ctx.fillStyle = this.ctx.strokeStyle;
+        this.ctx.lineWidth = 1;
+        this.ctx.beginPath();
+        for (const { guide, bounds } of items) {
+            if (!guide) continue;
+
+            const centerX = bounds.x + bounds.width / 2;
+            const centerY = bounds.y + bounds.height / 2;
+
+            if (guide.y === centerY) {
+                const start = Math.round(Math.min(guide.x, centerX));
+                const end = Math.round(Math.max(guide.x, centerX));
+
+                this.ctx.fillRect(start, Math.round(centerY), end - start, 1);
+            } else {
+                this.ctx.moveTo(centerX, centerY);
+                this.ctx.lineTo(guide.x, guide.y);
+            }
+        }
+        this.ctx.stroke();
+
+        this.ctx.font = '16px monospace';
+        this.ctx.textAlign = 'center';
+        for (const { letter, effect, bounds, brace } of items) {
+            const { x, y, width, height } = bounds;
+            const centerX = x + width / 2;
+            const centerY = y + height / 2;
+
+            if (letter) {
+                this.ctx.fillStyle = COLOR_BG;
+                this.ctx.fillRect(x, y, width, height);
+                this.ctx.strokeStyle = COLOR_BAR_EMPTY;
+                this.ctx.lineWidth = 1;
+                this.ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+            }
+            if (brace) this.drawPracticeHandBrace(brace);
+            this.drawPracticeBar(centerX, centerY, effect, { maximum, heightLimit,
+                centerline: !letter, width: brace ? 40 : Math.min(24, width - 6) });
+            if (letter) {
+                this.ctx.fillStyle = COLOR_DIM;
+                this.ctx.fillText(letter, centerX, centerY);
+            }
+        }
+
+        this.drawHoveredPracticeTooltip(items);
+    }
+
+    drawPracticeHandBrace({ start, end, y }) {
+        const center = (start + end) / 2;
+
+        this.ctx.strokeStyle = '#d4d4d4';
+        this.ctx.lineWidth = 1;
+        this.ctx.beginPath();
+        this.ctx.moveTo(start, y);
+        this.ctx.bezierCurveTo(start, y + 6, start + 4, y + 6, start + 10, y + 6);
+        this.ctx.lineTo(center - 10, y + 6);
+        this.ctx.bezierCurveTo(center - 4, y + 6, center, y + 6, center, y + 12);
+        this.ctx.bezierCurveTo(center, y + 6, center + 4, y + 6, center + 10, y + 6);
+        this.ctx.lineTo(end - 10, y + 6);
+        this.ctx.bezierCurveTo(end - 4, y + 6, end, y + 6, end, y);
+        this.ctx.stroke();
+    }
+
+    drawHoveredPracticeTooltip(items) {
+        if (this.pointer) {
+            const { x, y } = this.pointer;
+            const item = items.find(item => item.effect && containsPoint(item.bounds, x, y));
+
+            if (item) this.drawPracticeTooltip(item, x, y);
+        }
+    }
+
+    drawPracticeTooltip(item, x, y) {
+        const percent = 100 * Math.expm1(item.effect.score);
+        const label = `${item.name}: ${percent >= 0 ? '+' : ''}${percent.toFixed(1)}% time (${item.effect.count} samples)`;
+
+        this.ctx.font = '14px monospace';
+        this.ctx.textAlign = 'left';
+
+        const width = this.ctx.measureText(label).width + 16;
+        const left = Math.min(x + 12, this.width - width - 12);
+        const top = y - 30;
+
+        this.ctx.fillStyle = COLOR_BG;
+        this.ctx.fillRect(left, top, width, 24);
+        this.ctx.strokeStyle = COLOR_DIM;
+        this.ctx.strokeRect(left + 0.5, top + 0.5, width - 1, 23);
+        this.ctx.fillStyle = COLOR_TEXT;
+        this.ctx.fillText(label, left + 8, top + 12);
+    }
+
+    drawPracticeOtherFactors(model) {
+        const shiftItems = [['letters', 'Capitalized'], ['numbers', 'Number Symbols'], ['symbols', 'Alternate Symbols']]
+            .map(([group, label]) => {
+                const shifted = model.effects[`shift:${group}:true`];
+                const unshifted = model.effects[`shift:${group}:false`];
+                const effect = shifted && unshifted && { ...shifted,
+                    score: shifted.score - unshifted.score, weight: Math.min(shifted.weight, unshifted.weight) };
+
+                return [label, effect];
+            });
+        const letterPairs = Object.entries(model.effects)
+            .filter(([feature, effect]) => feature.startsWith('pair:') && effect.weight >= 5)
+            .sort((left, right) => left[1].score - right[1].score)
+            .map(([feature, effect]) => [feature.slice(5).toUpperCase(), effect]);
+        const fastest = letterPairs.filter(([, effect]) => effect.score < 0).slice(0, 10);
+        const slowest = letterPairs.filter(([, effect]) => effect.score > 0).reverse().slice(0, 10);
+        const sources = this.options.rows.find(row => row.key === 'wordLimit').choices;
+        const columns = [
+            { x: 40, label: 'Position in word', items: ['first', 'middle', 'last'].map(value => [value, model.effects[`position:${value}`]]) },
+            { x: 230, label: 'Word length', items: ['short', 'medium', 'long'].map(value => [value, model.effects[`size:${value}`]]) },
+            { x: 400, label: 'Text Source', items: sources.map(({ label, value }) => [label, model.effects[`source:${value}`]]), barOffset: 115 },
+            { x: 560, label: 'Fastest', items: fastest, minimumWeight: 5, barOffset: 57, rowHeight: 24 },
+            { x: 680, label: 'Slowest', items: slowest, minimumWeight: 5, barOffset: 57, rowHeight: 24 },
+            { x: 40, y: 285, label: 'Shift', items: shiftItems, barOffset: 170 },
+        ];
+        const items = [];
+
+        this.ctx.textAlign = 'left';
+        this.ctx.font = 'bold 15px monospace';
+        this.ctx.fillStyle = COLOR_TEXT;
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText('Letter pairs', 655, 122);
+        this.ctx.textAlign = 'left';
+        for (const column of columns) {
+            this.ctx.font = 'bold 15px monospace';
+            this.ctx.fillStyle = COLOR_TEXT;
+            const top = column.y ?? 150;
+
+            this.ctx.fillText(column.label, column.x, top);
+            this.ctx.font = '14px monospace';
+            if (!column.items.length) this.ctx.fillText('Not enough data', column.x, top + 33, 108);
+            const rowHeight = column.rowHeight ?? 28;
+
+            column.items.forEach(([label, effect], index) => {
+                const y = top + 33 + index * rowHeight;
+                const visibleEffect = effect?.weight >= (column.minimumWeight ?? 18) ? effect : null;
+
+                this.ctx.fillStyle = COLOR_DIM;
+                this.ctx.fillText(label, column.x, y);
+                const barOffset = column.barOffset ?? 130;
+
+                this.drawPracticeBar(column.x + barOffset, y, visibleEffect);
+                items.push({ name: `${column.label}: ${label}`, effect: visibleEffect,
+                    bounds: { x: column.x, y: y - rowHeight / 2, width: barOffset + 20, height: rowHeight } });
+            });
+        }
+        this.drawHoveredPracticeTooltip(items);
+    }
+
+    drawAnalysisLoading() {
+        const center = this.width / 2;
+        const middle = (this.height + 82) / 2;
+
+        this.ctx.strokeStyle = COLOR_BAR_EMPTY;
+        this.ctx.lineWidth = 2;
+        this.ctx.beginPath();
+        this.ctx.arc(center, middle - 18, 13, 0, Math.PI * 2);
+        this.ctx.stroke();
+        const angle = performance.now() / 180;
+
+        this.ctx.strokeStyle = COLOR_DIM;
+        this.ctx.beginPath();
+        this.ctx.arc(center, middle - 18, 13, angle, angle + Math.PI * 0.7);
+        this.ctx.stroke();
+        this.ctx.fillStyle = COLOR_TEXT;
+        this.ctx.font = 'bold 16px monospace';
+        this.ctx.fillText('Analyzing data...', center, middle + 15);
+    }
+
+    drawAnalysis() {
+        const model = this.practiceResult?.model;
+        const center = this.width / 2;
+
+        this.ctx.save();
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.drawAnalysisTabs();
+
+        if (this.transcript.busy) {
+            this.drawAnalysisLoading();
+        } else if (this.analysisTab === 'Progress') {
+            for (const button of this.progressSourceButtons()) {
+                this.drawButton(button, button.label, { selected: this.progressSource === button.value });
+            }
+            this.drawPracticeTrend(this.practiceResult?.historyBySource[this.progressSource] ?? []);
+        } else if (this.analysisTab === 'Keyboard') {
+            this.drawPracticeKeyboard(model?.effects ?? {});
+            if (!this.transcript.busy && !Object.keys(model?.effects ?? {}).length) {
+                this.ctx.font = '14px monospace';
+                this.ctx.fillStyle = COLOR_DIM;
+                this.ctx.fillText('Collecting data', center, 420);
+            }
+        } else if (model && Object.keys(model.effects).length) {
+            this.drawPracticeOtherFactors(model);
+        } else if (!this.transcript.busy) {
+            this.ctx.textAlign = 'center';
+            this.ctx.font = '16px monospace';
+            this.ctx.fillStyle = COLOR_DIM;
+            this.ctx.fillText('Collecting data', center, 250);
+        }
+
+        this.ctx.restore();
+        if (this.transcript.count) this.drawButton(this.resetPracticeBounds(), this.confirmPracticeReset ? 'Confirm Reset' : 'Reset Data', {
+            quiet: !this.confirmPracticeReset,
+        });
+    }
+
+    openAnalysis() {
+        if (!this.canViewAnalysis()) return;
+
+        this.confirmPracticeReset = false;
+        this.analysisTab = 'Keyboard';
+        this.progressSource = this.options.values.wordLimit;
+        this.analysisOpen = true;
     }
 
     drawPauseOverlay() {
@@ -1270,7 +1684,7 @@ class Game {
         this.ctx.fillText('Paused', this.width / 2, boxY + 42);
         this.ctx.font = '20px monospace';
         this.ctx.fillStyle = COLOR_TEXT;
-        this.ctx.fillText('Press any key to resume', this.width / 2, boxY + 82);
+        this.ctx.fillText('Press space to resume', this.width / 2, boxY + 82);
 
         this.ctx.restore();
     }
@@ -1285,7 +1699,7 @@ class Game {
     }
 
     drawSoundToggle(muted) {
-        drawCanvasButton(this.ctx, this.soundButtonBounds(), muted ? 'Unmute Sound' : 'Mute Sound');
+        this.drawButton(this.soundButtonBounds(), muted ? 'Unmute Sound' : 'Mute Sound');
     }
 
     isSoundToggleAt(x, y) {
@@ -1293,7 +1707,9 @@ class Game {
     }
 
     optionsButtonBounds() {
-        return { ...this.soundButtonBounds(), x: SOUND_BUTTON_MARGIN };
+        const bounds = this.soundButtonBounds();
+
+        return { ...bounds, x: bounds.x - bounds.width - 8 };
     }
 
     sourceStatus() {
@@ -1316,23 +1732,87 @@ class Game {
         return ready ? 'Press space to start' : `Loading ${name}...`;
     }
 
+    openOptions() {
+        this.analysisOpen = false;
+        if (this.options.open) return;
+
+        this.optionsBefore = { ...this.options.values };
+        this.resumeAfterOptions = this.isRoundInProgress() && !this.paused;
+        this.pauseGame();
+        this.options.open = true;
+    }
+
+    returnFromOptions(done) {
+        if (this.options.open) return;
+
+        const values = this.options.values;
+        const changed = this.options.rows.some(row => values[row.key] !== this.optionsBefore[row.key]
+            && (!this.isRoundInProgress() || (row.summary !== false && this.options.isEnabled(row, values))));
+
+        keypressSounds.stopPreview();
+        if (done && changed) this.reset();
+        else if (this.resumeAfterOptions) this.resumeGame();
+    }
+
     clickOptions(x, y) {
-        if (this.options.open) {
-            this.options.click(this.ctx, x, y);
-        } else if (containsPoint(this.optionsButtonBounds(), x, y)) {
-            if (this.titleScreen || this.gameOver) {
-                this.options.open = true;
+        if ((!this.options.open || this.analysisOpen || this.isRoundInProgress()) && containsPoint(this.analysisButtonBounds(), x, y)) {
+            if (this.isRoundInProgress()) this.reset();
+            else if (this.analysisOpen) this.analysisOpen = false;
+            else this.openAnalysis();
+            return;
+        }
+
+        if ((!this.options.open || this.analysisOpen) && containsPoint(this.optionsButtonBounds(), x, y)) {
+            this.openOptions();
+            return;
+        }
+
+        if (this.analysisOpen) {
+            const tab = this.analysisTabs().find(bounds => containsPoint(bounds, x, y));
+            const source = !this.transcript.busy && this.analysisTab === 'Progress'
+                && this.progressSourceButtons().find(bounds => containsPoint(bounds, x, y));
+
+            if (tab) {
+                if (this.analysisTab === tab.label) return;
+
+                this.analysisTab = tab.label;
+                this.confirmPracticeReset = false;
+            } else if (source) {
+                this.progressSource = source.value;
+                this.confirmPracticeReset = false;
+            } else if (this.transcript.count && containsPoint(this.resetPracticeBounds(), x, y)) {
+                if (this.confirmPracticeReset) {
+                    this.transcript.reset();
+                    this.practiceResult = null;
+                }
+                this.confirmPracticeReset = !this.confirmPracticeReset;
             } else {
-                this.reset();
+                this.confirmPracticeReset = false;
             }
+        } else if (this.options.open) {
+            this.returnFromOptions(this.options.click(this.ctx, x, y));
         }
     }
 
+    isControlHovered(bounds) {
+        const hovered = this.pointer && containsPoint(bounds, this.pointer.x, this.pointer.y);
+
+        if (hovered) this.hoveringControl = true;
+        return hovered;
+    }
+
+    drawButton(bounds, label, options = {}) {
+        drawCanvasButton(this.ctx, bounds, label, { ...options, hovered: !options.disabled && this.isControlHovered(bounds) });
+    }
+
     draw() {
+        this.hoveringControl = false;
         this.drawBackground();
 
-        if (this.options.open) {
-            this.options.draw(this.ctx);
+        if (this.analysisOpen) {
+            this.drawAnalysis();
+        } else if (this.options.open) {
+            this.options.draw(this.ctx, bounds => this.isControlHovered(bounds));
         } else if (this.titleScreen) {
             this.drawCenteredTitle(TITLE, this.titlePrompt());
         } else if (this.gameOver) {
@@ -1346,30 +1826,44 @@ class Game {
             }
         }
 
-        if (!this.options.open) {
-            const label = this.titleScreen || this.gameOver ? 'Options' : 'Start Over';
+        const playing = this.isRoundInProgress();
+        const primaryLabel = playing ? 'Start Over' : this.analysisOpen ? 'Back' : 'View Analysis';
 
-            drawCanvasButton(this.ctx, this.optionsButtonBounds(), label);
+        if (!this.options.open || this.analysisOpen || playing) {
+            this.drawButton(this.analysisButtonBounds(), primaryLabel, {
+                disabled: !playing && !this.analysisOpen && !this.canViewAnalysis(),
+            });
+        }
+
+        if (!this.options.open || this.analysisOpen) {
+            this.drawButton(this.optionsButtonBounds(), 'Options');
         }
         this.drawSoundToggle(soundMuted);
     }
 
     keydown(e) {
-        if (hasModifierKey(e)) return;
+        if (e.key === 'Escape' && e.repeat) return;
 
-        if (this.options.open) {
-            this.options.keydown(e);
-            return;
-        }
+        if (this.analysisOpen || this.options.open) {
+            if (e.key !== 'Escape' || hasModifierKey(e)) return;
 
-        if ((this.titleScreen || this.gameOver) && e.key.toLowerCase() === 'o' && !e.repeat) {
             e.preventDefault();
-            this.options.open = true;
+            if (this.analysisOpen) {
+                this.analysisOpen = false;
+            } else {
+                this.options.open = false;
+                this.returnFromOptions(false);
+            }
             return;
         }
+
+        const wordBackspace = e.key === 'Backspace' && !e.metaKey && !e.shiftKey && !e.isComposing
+            && ((e.ctrlKey && !e.altKey) || (e.altKey && !e.ctrlKey && /^Mac/.test(navigator.platform)));
+
+        if (hasModifierKey(e) && !(wordBackspace && this.isRoundInProgress())) return;
 
         if (this.paused) {
-            if (!isResumeKey(e)) return;
+            if (e.key !== ' ') return;
 
             e.preventDefault();
             this.resumeGame();
@@ -1402,9 +1896,22 @@ class Game {
             return;
         }
 
+        const track = !e.isComposing && (isPrintableKey(e) || e.key === 'Enter');
+        const before = track && this.practicePosition();
+
+        this.typeKey(e, wordBackspace);
+        if (track) this.transcript.record(e.key === 'Enter' ? '\r' : e.key, e.timeStamp, before, this.practicePosition());
+        else if (e.isComposing) this.transcript.breakTiming();
+    }
+
+    practicePosition() {
+        return { line: this.lineStart, cursor: this.typedLine.length, text: this.visibleLines().current.text };
+    }
+
+    typeKey(e, wordBackspace = false) {
         if (e.key === 'Backspace') {
             e.preventDefault();
-            this.typedLine = this.typedLine.slice(0, -1);
+            this.typedLine = wordBackspace ? this.typedLine.replace(/\S*\s*$/, '') : this.typedLine.slice(0, -1);
             return;
         }
 
@@ -1495,16 +2002,12 @@ function canvasPoint(event) {
 
 document.addEventListener('keydown', (e) => {
     game.keydown(e);
-    if (!game.options.open && canvas.style.cursor) canvas.style.cursor = '';
 });
 canvas.addEventListener('pointermove', (e) => {
-    const { x, y } = canvasPoint(e);
-    const overLink = game.options.open && game.options.layout(ctx).buttons.some(button => button.href && containsPoint(button.bounds, x, y));
-
-    canvas.style.cursor = overLink ? 'pointer' : '';
+    game.pointer = e.pointerType === 'touch' ? null : canvasPoint(e);
 });
 canvas.addEventListener('pointerleave', () => {
-    canvas.style.cursor = '';
+    game.pointer = null;
 });
 canvas.addEventListener('click', (e) => {
     const { x, y } = canvasPoint(e);
@@ -1521,6 +2024,8 @@ canvas.addEventListener('click', (e) => {
     writeSoundMuted(soundMuted);
 });
 window.addEventListener('blur', () => game.pauseGame());
+window.addEventListener('pagehide', () => game.transcript.save());
+window.setInterval(() => game.transcript.save(), 10000);
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
         game.pauseGame();
@@ -1542,6 +2047,8 @@ function mainLoop(now) {
     }
 
     game.draw();
+    const cursor = game.hoveringControl ? 'pointer' : '';
+    if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
     requestAnimationFrame(mainLoop);
 }
 

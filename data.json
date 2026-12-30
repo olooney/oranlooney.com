@@ -1,0 +1,2855 @@
+{
+  "groups": {
+    "d|-|first|short": {
+      "count": 3,
+      "sum": 14.872638132562031,
+      "squares": 73.88848905051417,
+      "errors": 0,
+      "attempts": 4
+    },
+    "a|d|middle|short": {
+      "count": 4,
+      "sum": 19.775689525308174,
+      "squares": 97.79410814500784,
+      "errors": 0,
+      "attempts": 4
+    },
+    "y|a|last|short": {
+      "count": 4,
+      "sum": 20.564298967876475,
+      "squares": 107.74820352333631,
+      "errors": 0,
+      "attempts": 4
+    },
+    "t|-|first|short": {
+      "count": 51,
+      "sum": 253.72323523498324,
+      "squares": 1267.7123680533743,
+      "errors": 0,
+      "attempts": 51
+    },
+    "h|t|middle|short": {
+      "count": 44,
+      "sum": 187.38329120916734,
+      "squares": 811.5663635884221,
+      "errors": 1,
+      "attempts": 44
+    },
+    "e|h|last|short": {
+      "count": 33,
+      "sum": 155.35353625963094,
+      "squares": 732.170761497727,
+      "errors": 0,
+      "attempts": 33
+    },
+    "a|-|first|short": {
+      "count": 32,
+      "sum": 164.03841442385686,
+      "squares": 843.1203245151324,
+      "errors": 0,
+      "attempts": 32
+    },
+    "n|a|middle|short": {
+      "count": 13,
+      "sum": 61.33222448519287,
+      "squares": 291.60628419517826,
+      "errors": 0,
+      "attempts": 13
+    },
+    "d|n|last|short": {
+      "count": 14,
+      "sum": 65.47330252718464,
+      "squares": 306.98900572361435,
+      "errors": 0,
+      "attempts": 14
+    },
+    "b|-|first|short": {
+      "count": 19,
+      "sum": 98.73671600297604,
+      "squares": 516.9047650750578,
+      "errors": 1,
+      "attempts": 19
+    },
+    "e|b|last|short": {
+      "count": 2,
+      "sum": 10.554561956674165,
+      "squares": 55.70272469901198,
+      "errors": 0,
+      "attempts": 2
+    },
+    "s|-|first|medium": {
+      "count": 19,
+      "sum": 99.23199803641495,
+      "squares": 524.118969460333,
+      "errors": 1,
+      "attempts": 19
+    },
+    "e|s|middle|medium": {
+      "count": 7,
+      "sum": 33.5171538493668,
+      "squares": 161.02333661075193,
+      "errors": 0,
+      "attempts": 7
+    },
+    "c|e|middle|medium": {
+      "count": 4,
+      "sum": 21.09396253776811,
+      "squares": 111.24513734286745,
+      "errors": 0,
+      "attempts": 4
+    },
+    "t|c|middle|medium": {
+      "count": 2,
+      "sum": 10.294988953626905,
+      "squares": 52.99339877765,
+      "errors": 0,
+      "attempts": 2
+    },
+    "i|t|middle|medium": {
+      "count": 2,
+      "sum": 7.987524479848767,
+      "squares": 31.954803443965215,
+      "errors": 0,
+      "attempts": 2
+    },
+    "o|i|middle|medium": {
+      "count": 2,
+      "sum": 8.185350223178688,
+      "squares": 33.63940674346497,
+      "errors": 0,
+      "attempts": 2
+    },
+    "n|o|last|medium": {
+      "count": 2,
+      "sum": 8.923324744067562,
+      "squares": 39.829869279282065,
+      "errors": 0,
+      "attempts": 2
+    },
+    "t|a|last|short": {
+      "count": 8,
+      "sum": 42.79841001912577,
+      "squares": 230.02019726462726,
+      "errors": 0,
+      "attempts": 8
+    },
+    "n|-|first|short": {
+      "count": 12,
+      "sum": 61.842557852320134,
+      "squares": 319.8024138860752,
+      "errors": 0,
+      "attempts": 13
+    },
+    "o|n|middle|short": {
+      "count": 7,
+      "sum": 32.286148183206876,
+      "squares": 149.25411716885935,
+      "errors": 0,
+      "attempts": 7
+    },
+    "t|o|last|short": {
+      "count": 5,
+      "sum": 22.95561394543718,
+      "squares": 105.47588988727621,
+      "errors": 0,
+      "attempts": 5
+    },
+    "g|-|first|short": {
+      "count": 2,
+      "sum": 10.106101812597846,
+      "squares": 51.06666733805659,
+      "errors": 0,
+      "attempts": 2
+    },
+    "e|g|middle|short": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|e|last|short": {
+      "count": 2,
+      "sum": 10.286297970079486,
+      "squares": 52.92137012404061,
+      "errors": 0,
+      "attempts": 2
+    },
+    "f|-|first|short": {
+      "count": 13,
+      "sum": 66.98926328196521,
+      "squares": 349.5057561706689,
+      "errors": 1,
+      "attempts": 14
+    },
+    "o|f|middle|short": {
+      "count": 11,
+      "sum": 48.67939911315304,
+      "squares": 217.31250853684801,
+      "errors": 0,
+      "attempts": 11
+    },
+    "r|o|last|short": {
+      "count": 13,
+      "sum": 63.5427029351657,
+      "squares": 311.4340569499066,
+      "errors": 0,
+      "attempts": 13
+    },
+    "n|-|first|long": {
+      "count": 1,
+      "sum": 5.241747015059643,
+      "squares": 27.47591176988667,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|n|middle|long": {
+      "count": 3,
+      "sum": 14.293631155311957,
+      "squares": 68.49575189984138,
+      "errors": 0,
+      "attempts": 3
+    },
+    "t|a|middle|long": {
+      "count": 2,
+      "sum": 10.37860309366804,
+      "squares": 53.86119675015531,
+      "errors": 0,
+      "attempts": 2
+    },
+    "i|t|middle|long": {
+      "count": 3,
+      "sum": 12.86669663438456,
+      "squares": 56.20035668635505,
+      "errors": 0,
+      "attempts": 3
+    },
+    "o|i|middle|long": {
+      "count": 2,
+      "sum": 8.900003608959596,
+      "squares": 39.622439279156836,
+      "errors": 0,
+      "attempts": 2
+    },
+    "n|o|middle|long": {
+      "count": 1,
+      "sum": 4.68213122712422,
+      "squares": 21.922352828011753,
+      "errors": 0,
+      "attempts": 1
+    },
+    "l|a|last|long": {
+      "count": 1,
+      "sum": 4.532599493153256,
+      "squares": 20.544458165333154,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|b|middle|short": {
+      "count": 5,
+      "sum": 26.082595636182525,
+      "squares": 136.06634297165834,
+      "errors": 0,
+      "attempts": 5
+    },
+    "e|e|middle|short": {
+      "count": 5,
+      "sum": 24.35927918149985,
+      "squares": 118.69289657479331,
+      "errors": 0,
+      "attempts": 5
+    },
+    "n|e|last|short": {
+      "count": 4,
+      "sum": 18.224641407172697,
+      "squares": 83.30172774048694,
+      "errors": 0,
+      "attempts": 4
+    },
+    "s|-|first|short": {
+      "count": 13,
+      "sum": 62.78716095670961,
+      "squares": 304.43090388921195,
+      "errors": 0,
+      "attempts": 13
+    },
+    "o|s|last|short": {
+      "count": 4,
+      "sum": 17.775552382532698,
+      "squares": 79.14873835874427,
+      "errors": 0,
+      "attempts": 4
+    },
+    "i|-|first|short": {
+      "count": 28,
+      "sum": 141.64208493399553,
+      "squares": 718.5201618437545,
+      "errors": 0,
+      "attempts": 28
+    },
+    "f|i|last|short": {
+      "count": 3,
+      "sum": 13.502702112194871,
+      "squares": 61.00254454843909,
+      "errors": 0,
+      "attempts": 3
+    },
+    "o|-|first|short": {
+      "count": 32,
+      "sum": 165.68233872514216,
+      "squares": 862.3910947271712,
+      "errors": 1,
+      "attempts": 32
+    },
+    "f|o|last|short": {
+      "count": 19,
+      "sum": 87.87101861739154,
+      "squares": 407.3819224922532,
+      "errors": 0,
+      "attempts": 19
+    },
+    "r|f|middle|short": {
+      "count": 3,
+      "sum": 14.323031527369956,
+      "squares": 69.66428541512646,
+      "errors": 1,
+      "attempts": 3
+    },
+    "e|r|middle|short": {
+      "count": 2,
+      "sum": 9.990719738479,
+      "squares": 49.91465464084864,
+      "errors": 0,
+      "attempts": 2
+    },
+    "e|e|last|short": {
+      "count": 2,
+      "sum": 9.537843938614635,
+      "squares": 45.49228826289511,
+      "errors": 0,
+      "attempts": 2
+    },
+    "w|-|first|medium": {
+      "count": 7,
+      "sum": 33.038397631756254,
+      "squares": 156.18924092063136,
+      "errors": 0,
+      "attempts": 7
+    },
+    "i|w|middle|medium": {
+      "count": 2,
+      "sum": 8.889308319842847,
+      "squares": 39.52536996588815,
+      "errors": 0,
+      "attempts": 2
+    },
+    "t|i|middle|medium": {
+      "count": 3,
+      "sum": 14.013336301294196,
+      "squares": 65.60613889219923,
+      "errors": 0,
+      "attempts": 3
+    },
+    "h|t|middle|medium": {
+      "count": 3,
+      "sum": 12.926041877133319,
+      "squares": 56.009622198888714,
+      "errors": 0,
+      "attempts": 3
+    },
+    "i|h|middle|medium": {
+      "count": 3,
+      "sum": 14.846564659778798,
+      "squares": 73.72374081804213,
+      "errors": 0,
+      "attempts": 3
+    },
+    "n|i|last|medium": {
+      "count": 3,
+      "sum": 13.382645475667495,
+      "squares": 59.771910171492216,
+      "errors": 0,
+      "attempts": 3
+    },
+    "n|a|last|short": {
+      "count": 6,
+      "sum": 28.593346152220597,
+      "squares": 137.33404434875314,
+      "errors": 0,
+      "attempts": 6
+    },
+    "o|s|middle|short": {
+      "count": 1,
+      "sum": 4.543294782270004,
+      "squares": 20.64152747860184,
+      "errors": 0,
+      "attempts": 1
+    },
+    "m|o|middle|short": {
+      "count": 4,
+      "sum": 21.475670521713816,
+      "squares": 115.31476376605518,
+      "errors": 0,
+      "attempts": 4
+    },
+    "e|m|last|short": {
+      "count": 7,
+      "sum": 32.820042779549205,
+      "squares": 154.25041258653715,
+      "errors": 0,
+      "attempts": 7
+    },
+    "i|s|middle|medium": {
+      "count": 5,
+      "sum": 26.29043239529374,
+      "squares": 143.48039705265668,
+      "errors": 2,
+      "attempts": 5
+    },
+    "n|i|middle|medium": {
+      "count": 1,
+      "sum": 4.532599493153256,
+      "squares": 20.544458165333154,
+      "errors": 0,
+      "attempts": 1
+    },
+    "c|n|middle|medium": {
+      "count": 1,
+      "sum": 4.700480365792417,
+      "squares": 22.09451566920001,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|c|last|medium": {
+      "count": 3,
+      "sum": 15.680683424851694,
+      "squares": 81.9964091813781,
+      "errors": 0,
+      "attempts": 3
+    },
+    "w|-|first|short": {
+      "count": 18,
+      "sum": 89.9419741094919,
+      "squares": 454.7614336504489,
+      "errors": 0,
+      "attempts": 18
+    },
+    "i|w|middle|short": {
+      "count": 6,
+      "sum": 27.01935399036338,
+      "squares": 121.80856137760384,
+      "errors": 0,
+      "attempts": 6
+    },
+    "t|i|middle|short": {
+      "count": 6,
+      "sum": 28.969818421765723,
+      "squares": 139.87519123850643,
+      "errors": 0,
+      "attempts": 6
+    },
+    "h|t|last|short": {
+      "count": 5,
+      "sum": 21.52698154708581,
+      "squares": 92.8021546729648,
+      "errors": 0,
+      "attempts": 5
+    },
+    "e|h|middle|short": {
+      "count": 6,
+      "sum": 28.68249771736175,
+      "squares": 137.84397385821626,
+      "errors": 0,
+      "attempts": 6
+    },
+    "m|e|last|short": {
+      "count": 3,
+      "sum": 14.128847219183331,
+      "squares": 66.74849267904743,
+      "errors": 0,
+      "attempts": 3
+    },
+    "y|-|first|short": {
+      "count": 7,
+      "sum": 40.650469287448814,
+      "squares": 236.48875211935592,
+      "errors": 0,
+      "attempts": 7
+    },
+    "o|y|middle|short": {
+      "count": 7,
+      "sum": 36.85071896927728,
+      "squares": 194.08714046961342,
+      "errors": 0,
+      "attempts": 7
+    },
+    "u|o|last|short": {
+      "count": 7,
+      "sum": 30.375809950691725,
+      "squares": 132.0225357067926,
+      "errors": 0,
+      "attempts": 7
+    },
+    "s|i|last|short": {
+      "count": 11,
+      "sum": 52.15985440421885,
+      "squares": 248.2254911579408,
+      "errors": 0,
+      "attempts": 11
+    },
+    "c|-|first|long": {
+      "count": 2,
+      "sum": 10.544709660231154,
+      "squares": 55.598030377359464,
+      "errors": 0,
+      "attempts": 2
+    },
+    "o|c|middle|long": {
+      "count": 2,
+      "sum": 7.272398392570047,
+      "squares": 26.502004658979402,
+      "errors": 0,
+      "attempts": 2
+    },
+    "m|o|middle|long": {
+      "count": 2,
+      "sum": 10.848948661710065,
+      "squares": 58.8517465804386,
+      "errors": 0,
+      "attempts": 2
+    },
+    "m|m|middle|long": {
+      "count": 2,
+      "sum": 9.66459564425378,
+      "squares": 46.70223622932834,
+      "errors": 0,
+      "attempts": 2
+    },
+    "e|m|middle|long": {
+      "count": 3,
+      "sum": 13.750370255792813,
+      "squares": 63.3506030374347,
+      "errors": 0,
+      "attempts": 3
+    },
+    "n|e|middle|long": {
+      "count": 4,
+      "sum": 18.95491472185541,
+      "squares": 90.34373644261395,
+      "errors": 0,
+      "attempts": 4
+    },
+    "t|n|middle|long": {
+      "count": 3,
+      "sum": 13.404765535608327,
+      "squares": 59.97056855320587,
+      "errors": 0,
+      "attempts": 3
+    },
+    "s|t|last|long": {
+      "count": 4,
+      "sum": 20.65029045578469,
+      "squares": 106.6852406196956,
+      "errors": 0,
+      "attempts": 4
+    },
+    "i|t|middle|short": {
+      "count": 1,
+      "sum": 3.4339872044851463,
+      "squares": 11.79226812056771,
+      "errors": 0,
+      "attempts": 1
+    },
+    "m|i|middle|short": {
+      "count": 1,
+      "sum": 5.389071729816501,
+      "squares": 29.042094109107413,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|s|middle|short": {
+      "count": 5,
+      "sum": 23.12041911817347,
+      "squares": 107.85152317338981,
+      "errors": 0,
+      "attempts": 5
+    },
+    "e|w|last|short": {
+      "count": 5,
+      "sum": 23.425740222038065,
+      "squares": 109.79691444335876,
+      "errors": 0,
+      "attempts": 5
+    },
+    "p|-|first|medium": {
+      "count": 11,
+      "sum": 63.37453517634956,
+      "squares": 368.03622611465494,
+      "errors": 1,
+      "attempts": 11
+    },
+    "l|p|middle|medium": {
+      "count": 1,
+      "sum": 5.4638318050256105,
+      "squares": 29.85345799360942,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|l|middle|medium": {
+      "count": 3,
+      "sum": 14.750473081902964,
+      "squares": 73.81269878779875,
+      "errors": 0,
+      "attempts": 3
+    },
+    "a|e|middle|medium": {
+      "count": 5,
+      "sum": 24.916066534352765,
+      "squares": 124.22041291414905,
+      "errors": 0,
+      "attempts": 5
+    },
+    "s|a|middle|medium": {
+      "count": 1,
+      "sum": 4.700480365792417,
+      "squares": 22.09451566920001,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|s|last|medium": {
+      "count": 1,
+      "sum": 4.532599493153256,
+      "squares": 20.544458165333154,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|w|middle|medium": {
+      "count": 4,
+      "sum": 18.447502794995565,
+      "squares": 85.14012666835896,
+      "errors": 0,
+      "attempts": 4
+    },
+    "u|o|middle|medium": {
+      "count": 4,
+      "sum": 17.429125371241106,
+      "squares": 76.3456359602399,
+      "errors": 0,
+      "attempts": 4
+    },
+    "l|u|middle|medium": {
+      "count": 3,
+      "sum": 15.526097570481493,
+      "squares": 80.35789613898031,
+      "errors": 0,
+      "attempts": 3
+    },
+    "d|l|last|medium": {
+      "count": 3,
+      "sum": 13.218800195041116,
+      "squares": 58.34993204041603,
+      "errors": 0,
+      "attempts": 3
+    },
+    "b|-|first|medium": {
+      "count": 3,
+      "sum": 15.352537764764904,
+      "squares": 80.03978465950188,
+      "errors": 0,
+      "attempts": 3
+    },
+    "l|b|middle|medium": {
+      "count": 1,
+      "sum": 5.389071729816501,
+      "squares": 29.042094109107413,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|l|middle|medium": {
+      "count": 1,
+      "sum": 4.948759890378168,
+      "squares": 24.49022445261574,
+      "errors": 0,
+      "attempts": 1
+    },
+    "c|a|middle|medium": {
+      "count": 2,
+      "sum": 10.697701041830875,
+      "squares": 57.222944856925466,
+      "errors": 0,
+      "attempts": 2
+    },
+    "k|c|last|medium": {
+      "count": 2,
+      "sum": 7.528331766707247,
+      "squares": 28.60138186124703,
+      "errors": 0,
+      "attempts": 2
+    },
+    "t|i|last|short": {
+      "count": 6,
+      "sum": 28.67908856688762,
+      "squares": 137.20838306848168,
+      "errors": 0,
+      "attempts": 6
+    },
+    "u|o|middle|short": {
+      "count": 2,
+      "sum": 9.379576689221482,
+      "squares": 44.58588979111781,
+      "errors": 0,
+      "attempts": 2
+    },
+    "r|u|last|short": {
+      "count": 1,
+      "sum": 4.941642422609304,
+      "squares": 24.41982983293195,
+      "errors": 0,
+      "attempts": 1
+    },
+    "u|-|first|short": {
+      "count": 8,
+      "sum": 43.65880526761524,
+      "squares": 238.67534511608187,
+      "errors": 0,
+      "attempts": 8
+    },
+    "s|u|middle|short": {
+      "count": 8,
+      "sum": 37.141110613680276,
+      "squares": 174.58132904391098,
+      "errors": 1,
+      "attempts": 8
+    },
+    "e|s|last|short": {
+      "count": 4,
+      "sum": 19.034395409799846,
+      "squares": 92.67060092282804,
+      "errors": 1,
+      "attempts": 4
+    },
+    "n|o|last|short": {
+      "count": 6,
+      "sum": 27.548575980860935,
+      "squares": 127.5536781309216,
+      "errors": 1,
+      "attempts": 6
+    },
+    "n|o|middle|short": {
+      "count": 2,
+      "sum": 9.19299073364107,
+      "squares": 42.370534484061224,
+      "errors": 0,
+      "attempts": 2
+    },
+    "l|n|middle|short": {
+      "count": 1,
+      "sum": 4.9344739331306915,
+      "squares": 24.349032996746278,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|l|last|short": {
+      "count": 1,
+      "sum": 5.393627546352362,
+      "squares": 29.091218108771,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|s|middle|medium": {
+      "count": 9,
+      "sum": 46.22108232612338,
+      "squares": 237.54189709750375,
+      "errors": 0,
+      "attempts": 9
+    },
+    "a|t|middle|medium": {
+      "count": 4,
+      "sum": 19.43267209576281,
+      "squares": 94.4200732517825,
+      "errors": 0,
+      "attempts": 4
+    },
+    "t|a|middle|medium": {
+      "count": 2,
+      "sum": 9.189729418072059,
+      "squares": 42.32718890714041,
+      "errors": 0,
+      "attempts": 2
+    },
+    "e|t|last|medium": {
+      "count": 2,
+      "sum": 9.254357257392957,
+      "squares": 42.83231041305341,
+      "errors": 0,
+      "attempts": 2
+    },
+    "o|t|last|short": {
+      "count": 6,
+      "sum": 24.912031551238098,
+      "squares": 104.11009147122365,
+      "errors": 0,
+      "attempts": 6
+    },
+    "h|-|first|short": {
+      "count": 8,
+      "sum": 43.44470836796742,
+      "squares": 236.3745493516364,
+      "errors": 0,
+      "attempts": 8
+    },
+    "a|h|middle|short": {
+      "count": 7,
+      "sum": 31.149410545805736,
+      "squares": 139.20318961110848,
+      "errors": 0,
+      "attempts": 7
+    },
+    "s|a|last|short": {
+      "count": 8,
+      "sum": 40.43591250159538,
+      "squares": 209.44002646620103,
+      "errors": 1,
+      "attempts": 8
+    },
+    "n|i|last|short": {
+      "count": 11,
+      "sum": 52.803130141317325,
+      "squares": 254.5868078914316,
+      "errors": 0,
+      "attempts": 11
+    },
+    "m|-|first|short": {
+      "count": 11,
+      "sum": 60.360375297521145,
+      "squares": 331.5800879144114,
+      "errors": 0,
+      "attempts": 11
+    },
+    "y|m|last|short": {
+      "count": 2,
+      "sum": 11.042921835724492,
+      "squares": 60.97306133496039,
+      "errors": 0,
+      "attempts": 2
+    },
+    "h|s|middle|short": {
+      "count": 3,
+      "sum": 14.026011325023536,
+      "squares": 66.03054820117251,
+      "errors": 0,
+      "attempts": 3
+    },
+    "o|b|middle|medium": {
+      "count": 1,
+      "sum": 3.8501476017100584,
+      "squares": 14.823636554953715,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|o|middle|medium": {
+      "count": 1,
+      "sum": 4.836281906951478,
+      "squares": 23.389622683506225,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|a|middle|medium": {
+      "count": 8,
+      "sum": 36.4479986687327,
+      "squares": 166.62328657407267,
+      "errors": 0,
+      "attempts": 8
+    },
+    "d|r|last|medium": {
+      "count": 1,
+      "sum": 5.062595033026967,
+      "squares": 25.629868468429315,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|-|first|medium": {
+      "count": 3,
+      "sum": 15.717286984777658,
+      "squares": 82.48091070000874,
+      "errors": 0,
+      "attempts": 3
+    },
+    "r|o|middle|medium": {
+      "count": 6,
+      "sum": 27.603060984881367,
+      "squares": 127.22553449086112,
+      "errors": 0,
+      "attempts": 6
+    },
+    "d|r|middle|medium": {
+      "count": 1,
+      "sum": 5.043425116919247,
+      "squares": 25.436136909971918,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|d|middle|medium": {
+      "count": 2,
+      "sum": 10.383936439643403,
+      "squares": 53.917023818911375,
+      "errors": 0,
+      "attempts": 2
+    },
+    "r|e|last|medium": {
+      "count": 3,
+      "sum": 11.528936599909212,
+      "squares": 44.3057680528174,
+      "errors": 0,
+      "attempts": 3
+    },
+    "h|-|first|medium": {
+      "count": 6,
+      "sum": 34.164166342839614,
+      "squares": 195.33610764169418,
+      "errors": 0,
+      "attempts": 6
+    },
+    "o|h|middle|medium": {
+      "count": 10,
+      "sum": 49.93009308125335,
+      "squares": 249.43937708042188,
+      "errors": 0,
+      "attempts": 10
+    },
+    "w|o|middle|medium": {
+      "count": 1,
+      "sum": 4.143134726391533,
+      "squares": 17.16556536103144,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|w|middle|medium": {
+      "count": 1,
+      "sum": 4.543294782270004,
+      "squares": 20.64152747860184,
+      "errors": 0,
+      "attempts": 1
+    },
+    "v|e|middle|medium": {
+      "count": 3,
+      "sum": 15.740493247336591,
+      "squares": 82.67257715152618,
+      "errors": 0,
+      "attempts": 3
+    },
+    "e|v|middle|medium": {
+      "count": 3,
+      "sum": 15.350642078560771,
+      "squares": 78.55415934070069,
+      "errors": 0,
+      "attempts": 3
+    },
+    "u|m|middle|short": {
+      "count": 2,
+      "sum": 10.539376314255792,
+      "squares": 55.542203308603405,
+      "errors": 0,
+      "attempts": 2
+    },
+    "c|u|middle|short": {
+      "count": 1,
+      "sum": 4.553876891600541,
+      "squares": 20.737794743853403,
+      "errors": 0,
+      "attempts": 1
+    },
+    "h|c|last|short": {
+      "count": 1,
+      "sum": 4.5217885770490405,
+      "squares": 20.446571935531185,
+      "errors": 0,
+      "attempts": 1
+    },
+    "u|-|first|medium": {
+      "count": 1,
+      "sum": 5.384495062789089,
+      "squares": 28.992787081200074,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|u|middle|medium": {
+      "count": 4,
+      "sum": 17.81263306391041,
+      "squares": 79.35523924517022,
+      "errors": 0,
+      "attempts": 4
+    },
+    "r|e|middle|medium": {
+      "count": 5,
+      "sum": 22.001221281372338,
+      "squares": 97.70977811616972,
+      "errors": 0,
+      "attempts": 5
+    },
+    "s|r|last|medium": {
+      "count": 4,
+      "sum": 20.677337075058,
+      "squares": 107.05358173983566,
+      "errors": 0,
+      "attempts": 4
+    },
+    "i|r|middle|medium": {
+      "count": 3,
+      "sum": 14.466272022027784,
+      "squares": 69.79518819868665,
+      "errors": 0,
+      "attempts": 3
+    },
+    "e|i|middle|medium": {
+      "count": 1,
+      "sum": 4.836281906951478,
+      "squares": 23.389622683506225,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|e|last|medium": {
+      "count": 3,
+      "sum": 14.717801346361375,
+      "squares": 72.21556327694324,
+      "errors": 0,
+      "attempts": 3
+    },
+    "s|-|first|long": {
+      "count": 3,
+      "sum": 15.525191916156722,
+      "squares": 80.67077506296539,
+      "errors": 0,
+      "attempts": 3
+    },
+    "e|s|middle|long": {
+      "count": 2,
+      "sum": 9.299632479454946,
+      "squares": 43.42886736777824,
+      "errors": 0,
+      "attempts": 2
+    },
+    "c|e|middle|long": {
+      "count": 1,
+      "sum": 5.455321115357702,
+      "squares": 29.760528471667598,
+      "errors": 0,
+      "attempts": 1
+    },
+    "u|c|middle|long": {
+      "count": 1,
+      "sum": 4.820281565605037,
+      "squares": 23.23511437171175,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|u|middle|long": {
+      "count": 2,
+      "sum": 9.481359383531425,
+      "squares": 45.034682617948896,
+      "errors": 0,
+      "attempts": 2
+    },
+    "i|r|middle|long": {
+      "count": 1,
+      "sum": 5.313205979041787,
+      "squares": 28.230157775725395,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|i|middle|long": {
+      "count": 1,
+      "sum": 4.941642422609304,
+      "squares": 24.41982983293195,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|t|last|long": {
+      "count": 1,
+      "sum": 5.318119993844216,
+      "squares": 28.282400268925606,
+      "errors": 0,
+      "attempts": 1
+    },
+    "v|-|first|short": {
+      "count": 1,
+      "sum": 5.147494476813453,
+      "squares": 26.496699388825,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|v|middle|short": {
+      "count": 1,
+      "sum": 4.6913478822291435,
+      "squares": 22.00874495209587,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|i|middle|short": {
+      "count": 1,
+      "sum": 4.532599493153256,
+      "squares": 20.544458165333154,
+      "errors": 0,
+      "attempts": 1
+    },
+    "w|e|last|short": {
+      "count": 1,
+      "sum": 4.1588830833596715,
+      "squares": 17.296308501055247,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|m|middle|short": {
+      "count": 3,
+      "sum": 13.89824195556174,
+      "squares": 64.49920375045079,
+      "errors": 0,
+      "attempts": 3
+    },
+    "i|a|middle|short": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "l|i|last|short": {
+      "count": 1,
+      "sum": 5.049856007249537,
+      "squares": 25.501045693954236,
+      "errors": 0,
+      "attempts": 1
+    },
+    "l|e|middle|short": {
+      "count": 1,
+      "sum": 5.393627546352362,
+      "squares": 29.091218108771,
+      "errors": 0,
+      "attempts": 1
+    },
+    "p|l|last|short": {
+      "count": 1,
+      "sum": 6.115892125483034,
+      "squares": 37.40413649054539,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|s|last|short": {
+      "count": 8,
+      "sum": 39.1927644522187,
+      "squares": 193.3418506466491,
+      "errors": 0,
+      "attempts": 8
+    },
+    "c|r|middle|medium": {
+      "count": 2,
+      "sum": 10.848657243960659,
+      "squares": 58.849168095360156,
+      "errors": 0,
+      "attempts": 2
+    },
+    "h|c|last|medium": {
+      "count": 3,
+      "sum": 11.789662862372465,
+      "squares": 46.38141542500689,
+      "errors": 0,
+      "attempts": 3
+    },
+    "e|b|middle|medium": {
+      "count": 2,
+      "sum": 11.788676646554045,
+      "squares": 70.60200000050534,
+      "errors": 1,
+      "attempts": 2
+    },
+    "f|e|middle|medium": {
+      "count": 1,
+      "sum": 4.68213122712422,
+      "squares": 21.922352828011753,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|f|middle|medium": {
+      "count": 1,
+      "sum": 4.836281906951478,
+      "squares": 23.389622683506225,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|r|last|medium": {
+      "count": 3,
+      "sum": 13.029181730665371,
+      "squares": 56.66977093298335,
+      "errors": 0,
+      "attempts": 3
+    },
+    "l|-|first|medium": {
+      "count": 2,
+      "sum": 10.620180346671088,
+      "squares": 56.40659147043772,
+      "errors": 0,
+      "attempts": 2
+    },
+    "n|r|last|medium": {
+      "count": 2,
+      "sum": 9.172119159155987,
+      "squares": 42.18125908874758,
+      "errors": 0,
+      "attempts": 2
+    },
+    "v|a|middle|short": {
+      "count": 1,
+      "sum": 5.049856007249537,
+      "squares": 25.501045693954236,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|v|last|short": {
+      "count": 2,
+      "sum": 10.191519563752198,
+      "squares": 51.93774982222182,
+      "errors": 0,
+      "attempts": 2
+    },
+    "u|b|middle|short": {
+      "count": 2,
+      "sum": 9.406564833939129,
+      "squares": 44.48195749450923,
+      "errors": 0,
+      "attempts": 2
+    },
+    "t|u|last|short": {
+      "count": 3,
+      "sum": 13.17115354157376,
+      "squares": 59.30058700777957,
+      "errors": 0,
+      "attempts": 3
+    },
+    "r|-|first|long": {
+      "count": 2,
+      "sum": 10.369451784390094,
+      "squares": 53.79577941982775,
+      "errors": 0,
+      "attempts": 2
+    },
+    "e|r|middle|long": {
+      "count": 3,
+      "sum": 13.951903352869817,
+      "squares": 65.13757839471606,
+      "errors": 0,
+      "attempts": 3
+    },
+    "s|e|middle|long": {
+      "count": 3,
+      "sum": 15.882084035092817,
+      "squares": 84.19692486825738,
+      "errors": 0,
+      "attempts": 3
+    },
+    "o|s|middle|long": {
+      "count": 1,
+      "sum": 5.14166355650266,
+      "squares": 26.436704128267586,
+      "errors": 0,
+      "attempts": 1
+    },
+    "u|o|middle|long": {
+      "count": 1,
+      "sum": 4.1588830833596715,
+      "squares": 17.296308501055247,
+      "errors": 0,
+      "attempts": 1
+    },
+    "c|r|middle|long": {
+      "count": 1,
+      "sum": 5.313205979041787,
+      "squares": 28.230157775725395,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|c|middle|long": {
+      "count": 1,
+      "sum": 5.231108616854587,
+      "squares": 27.364497361330308,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|e|last|long": {
+      "count": 2,
+      "sum": 10.005683064850798,
+      "squares": 50.06126751880701,
+      "errors": 0,
+      "attempts": 2
+    },
+    "r|p|middle|medium": {
+      "count": 5,
+      "sum": 22.398746513576995,
+      "squares": 100.99380375164444,
+      "errors": 1,
+      "attempts": 5
+    },
+    "o|r|middle|medium": {
+      "count": 4,
+      "sum": 18.71742320930077,
+      "squares": 87.72604657916877,
+      "errors": 0,
+      "attempts": 4
+    },
+    "g|o|middle|medium": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|g|middle|medium": {
+      "count": 1,
+      "sum": 4.955827057601261,
+      "squares": 24.56022182485277,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|r|middle|medium": {
+      "count": 1,
+      "sum": 4.941642422609304,
+      "squares": 24.41982983293195,
+      "errors": 0,
+      "attempts": 1
+    },
+    "m|a|last|medium": {
+      "count": 1,
+      "sum": 4.127134385045092,
+      "squares": 17.033238232221528,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|w|middle|short": {
+      "count": 2,
+      "sum": 8.519989278718239,
+      "squares": 36.667239895005835,
+      "errors": 0,
+      "attempts": 2
+    },
+    "r|e|middle|short": {
+      "count": 1,
+      "sum": 7.421177528595393,
+      "squares": 55.07387591092923,
+      "errors": 1,
+      "attempts": 1
+    },
+    "e|r|last|short": {
+      "count": 8,
+      "sum": 34.74996273940802,
+      "squares": 152.6234356679222,
+      "errors": 1,
+      "attempts": 8
+    },
+    "h|p|middle|medium": {
+      "count": 2,
+      "sum": 10.910642230715403,
+      "squares": 59.521056943335196,
+      "errors": 0,
+      "attempts": 2
+    },
+    "t|o|middle|medium": {
+      "count": 7,
+      "sum": 33.093927417956145,
+      "squares": 156.55761420065397,
+      "errors": 0,
+      "attempts": 7
+    },
+    "o|t|middle|medium": {
+      "count": 4,
+      "sum": 18.53067261829267,
+      "squares": 86.03501507180668,
+      "errors": 0,
+      "attempts": 4
+    },
+    "s|o|last|medium": {
+      "count": 2,
+      "sum": 9.997888227957612,
+      "squares": 49.9854514770343,
+      "errors": 0,
+      "attempts": 2
+    },
+    "v|i|middle|medium": {
+      "count": 1,
+      "sum": 4.543294782270004,
+      "squares": 20.64152747860184,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|v|middle|medium": {
+      "count": 1,
+      "sum": 5.049856007249537,
+      "squares": 25.501045693954236,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|c|last|medium": {
+      "count": 1,
+      "sum": 5.6937321388027,
+      "squares": 32.418585668434766,
+      "errors": 0,
+      "attempts": 1
+    },
+    "l|a|middle|short": {
+      "count": 6,
+      "sum": 27.918487353089567,
+      "squares": 130.79916193407462,
+      "errors": 0,
+      "attempts": 6
+    },
+    "l|l|last|short": {
+      "count": 3,
+      "sum": 15.048430812645723,
+      "squares": 75.49198300669002,
+      "errors": 0,
+      "attempts": 3
+    },
+    "o|m|middle|short": {
+      "count": 3,
+      "sum": 15.440700552359576,
+      "squares": 79.48689702678328,
+      "errors": 0,
+      "attempts": 3
+    },
+    "s|o|middle|short": {
+      "count": 4,
+      "sum": 18.79040592194707,
+      "squares": 88.53249356470452,
+      "errors": 0,
+      "attempts": 4
+    },
+    "r|a|middle|short": {
+      "count": 5,
+      "sum": 26.01681607235926,
+      "squares": 135.5132986328402,
+      "errors": 0,
+      "attempts": 5
+    },
+    "t|r|last|medium": {
+      "count": 4,
+      "sum": 20.30751212217627,
+      "squares": 103.12293013721147,
+      "errors": 0,
+      "attempts": 4
+    },
+    "v|o|middle|medium": {
+      "count": 1,
+      "sum": 4.948759890378168,
+      "squares": 24.49022445261574,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|v|middle|medium": {
+      "count": 2,
+      "sum": 8.486940148245218,
+      "squares": 36.034210903956904,
+      "errors": 0,
+      "attempts": 2
+    },
+    "d|i|middle|medium": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|d|last|medium": {
+      "count": 1,
+      "sum": 5.14166355650266,
+      "squares": 26.436704128267586,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|b|last|short": {
+      "count": 9,
+      "sum": 43.66767506359288,
+      "squares": 212.38325782059712,
+      "errors": 0,
+      "attempts": 9
+    },
+    "c|-|first|medium": {
+      "count": 4,
+      "sum": 22.255311542025588,
+      "squares": 124.09294889830053,
+      "errors": 0,
+      "attempts": 4
+    },
+    "h|c|middle|medium": {
+      "count": 3,
+      "sum": 13.000182184016158,
+      "squares": 56.42465389303137,
+      "errors": 0,
+      "attempts": 3
+    },
+    "e|h|middle|medium": {
+      "count": 1,
+      "sum": 4.836281906951478,
+      "squares": 23.389622683506225,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|t|middle|medium": {
+      "count": 7,
+      "sum": 37.61834567933992,
+      "squares": 206.3401400810321,
+      "errors": 1,
+      "attempts": 7
+    },
+    "a|p|middle|medium": {
+      "count": 2,
+      "sum": 8.812843433517195,
+      "squares": 39.40602709978622,
+      "errors": 0,
+      "attempts": 2
+    },
+    "t|r|middle|medium": {
+      "count": 1,
+      "sum": 5.236441962829949,
+      "squares": 27.42032443008637,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|t|last|medium": {
+      "count": 1,
+      "sum": 5.389071729816501,
+      "squares": 29.042094109107413,
+      "errors": 0,
+      "attempts": 1
+    },
+    "v|r|middle|medium": {
+      "count": 1,
+      "sum": 5.638354669333745,
+      "squares": 31.79104337719765,
+      "errors": 0,
+      "attempts": 1
+    },
+    "c|i|middle|medium": {
+      "count": 4,
+      "sum": 19.65854131265894,
+      "squares": 96.8746522666261,
+      "errors": 0,
+      "attempts": 4
+    },
+    "a|w|middle|short": {
+      "count": 4,
+      "sum": 20.8568203653033,
+      "squares": 108.75767267908412,
+      "errors": 0,
+      "attempts": 4
+    },
+    "e|t|middle|short": {
+      "count": 1,
+      "sum": 5.147494476813453,
+      "squares": 26.496699388825,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|n|middle|short": {
+      "count": 4,
+      "sum": 16.148231956315744,
+      "squares": 66.30242868738156,
+      "errors": 0,
+      "attempts": 4
+    },
+    "x|e|middle|short": {
+      "count": 2,
+      "sum": 10.55495299410143,
+      "squares": 55.70606954561207,
+      "errors": 0,
+      "attempts": 2
+    },
+    "t|x|last|short": {
+      "count": 2,
+      "sum": 10.294988953626905,
+      "squares": 52.99339877765,
+      "errors": 0,
+      "attempts": 2
+    },
+    "o|r|middle|short": {
+      "count": 1,
+      "sum": 3.2188758248682006,
+      "squares": 10.361161575920939,
+      "errors": 0,
+      "attempts": 1
+    },
+    "m|o|last|short": {
+      "count": 1,
+      "sum": 5.459585514144159,
+      "squares": 29.80707398625274,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|h|middle|short": {
+      "count": 5,
+      "sum": 24.96130804388799,
+      "squares": 125.29134015730757,
+      "errors": 0,
+      "attempts": 5
+    },
+    "p|o|last|short": {
+      "count": 1,
+      "sum": 6.045005314036012,
+      "squares": 36.54208924672363,
+      "errors": 0,
+      "attempts": 1
+    },
+    "u|s|middle|medium": {
+      "count": 2,
+      "sum": 9.086589564540008,
+      "squares": 41.28305495720368,
+      "errors": 0,
+      "attempts": 2
+    },
+    "p|u|middle|medium": {
+      "count": 2,
+      "sum": 10.702277708858288,
+      "squares": 57.27225188483281,
+      "errors": 0,
+      "attempts": 2
+    },
+    "p|p|middle|medium": {
+      "count": 2,
+      "sum": 9.997888227957612,
+      "squares": 49.9854514770343,
+      "errors": 0,
+      "attempts": 2
+    },
+    "o|p|middle|medium": {
+      "count": 4,
+      "sum": 20.478315108167113,
+      "squares": 104.86328813806378,
+      "errors": 0,
+      "attempts": 4
+    },
+    "l|i|middle|short": {
+      "count": 1,
+      "sum": 5.049856007249537,
+      "squares": 25.501045693954236,
+      "errors": 0,
+      "attempts": 1
+    },
+    "w|o|last|short": {
+      "count": 4,
+      "sum": 17.73619863300754,
+      "squares": 79.14472807753532,
+      "errors": 0,
+      "attempts": 4
+    },
+    "i|h|middle|short": {
+      "count": 4,
+      "sum": 19.1308846283463,
+      "squares": 91.63304642886752,
+      "errors": 0,
+      "attempts": 4
+    },
+    "m|-|first|long": {
+      "count": 1,
+      "sum": 5.521460917862246,
+      "squares": 30.486530667480196,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|m|middle|long": {
+      "count": 2,
+      "sum": 9.640107772607312,
+      "squares": 46.498969404711616,
+      "errors": 0,
+      "attempts": 2
+    },
+    "n|a|middle|long": {
+      "count": 1,
+      "sum": 6.981934677156389,
+      "squares": 48.74741183607888,
+      "errors": 1,
+      "attempts": 1
+    },
+    "g|a|middle|long": {
+      "count": 1,
+      "sum": 5.153291594497779,
+      "squares": 26.556414257921464,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|g|middle|long": {
+      "count": 1,
+      "sum": 5.049856007249537,
+      "squares": 25.501045693954236,
+      "errors": 0,
+      "attempts": 1
+    },
+    "m|e|middle|long": {
+      "count": 1,
+      "sum": 3.8501476017100584,
+      "squares": 14.823636554953715,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|n|last|long": {
+      "count": 2,
+      "sum": 10.28021019177864,
+      "squares": 53.22790060020024,
+      "errors": 0,
+      "attempts": 2
+    },
+    "s|l|middle|short": {
+      "count": 2,
+      "sum": 10.191519563752198,
+      "squares": 51.93774982222182,
+      "errors": 0,
+      "attempts": 2
+    },
+    "i|-|first|long": {
+      "count": 2,
+      "sum": 11.920574852468988,
+      "squares": 72.37131716391514,
+      "errors": 1,
+      "attempts": 2
+    },
+    "n|i|middle|long": {
+      "count": 7,
+      "sum": 30.455724523169277,
+      "squares": 132.66808381580523,
+      "errors": 0,
+      "attempts": 7
+    },
+    "f|n|middle|long": {
+      "count": 1,
+      "sum": 4.6913478822291435,
+      "squares": 22.00874495209587,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|f|middle|long": {
+      "count": 1,
+      "sum": 5.056245805348308,
+      "squares": 25.565621644102357,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|o|middle|long": {
+      "count": 1,
+      "sum": 5.049856007249537,
+      "squares": 25.501045693954236,
+      "errors": 0,
+      "attempts": 1
+    },
+    "m|r|middle|long": {
+      "count": 1,
+      "sum": 5.14166355650266,
+      "squares": 26.436704128267586,
+      "errors": 0,
+      "attempts": 1
+    },
+    "n|o|last|long": {
+      "count": 1,
+      "sum": 4.127134385045092,
+      "squares": 17.033238232221528,
+      "errors": 0,
+      "attempts": 1
+    },
+    "n|e|middle|short": {
+      "count": 1,
+      "sum": 4.836281906951478,
+      "squares": 23.389622683506225,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|-|first|long": {
+      "count": 1,
+      "sum": 5.459585514144159,
+      "squares": 29.80707398625274,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|a|middle|long": {
+      "count": 1,
+      "sum": 5.049856007249537,
+      "squares": 25.501045693954236,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|r|middle|long": {
+      "count": 1,
+      "sum": 5.043425116919247,
+      "squares": 25.436136909971918,
+      "errors": 0,
+      "attempts": 1
+    },
+    "c|i|middle|long": {
+      "count": 1,
+      "sum": 5.056245805348308,
+      "squares": 25.565621644102357,
+      "errors": 0,
+      "attempts": 1
+    },
+    "l|c|middle|long": {
+      "count": 1,
+      "sum": 4.343805421853684,
+      "squares": 18.868645542925464,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|l|middle|long": {
+      "count": 1,
+      "sum": 4.836281906951478,
+      "squares": 23.389622683506225,
+      "errors": 0,
+      "attempts": 1
+    },
+    "l|e|last|medium": {
+      "count": 5,
+      "sum": 20.90309505711479,
+      "squares": 87.89469195254046,
+      "errors": 0,
+      "attempts": 5
+    },
+    "b|-|first|long": {
+      "count": 1,
+      "sum": 5.153291594497779,
+      "squares": 26.556414257921464,
+      "errors": 0,
+      "attempts": 1
+    },
+    "u|b|middle|long": {
+      "count": 1,
+      "sum": 4.68213122712422,
+      "squares": 21.922352828011753,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|u|middle|long": {
+      "count": 1,
+      "sum": 5.056245805348308,
+      "squares": 25.565621644102357,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|s|middle|long": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|n|middle|long": {
+      "count": 2,
+      "sum": 9.528794103094718,
+      "squares": 45.407129215022124,
+      "errors": 0,
+      "attempts": 2
+    },
+    "s|s|last|long": {
+      "count": 1,
+      "sum": 4.553876891600541,
+      "squares": 20.737794743853403,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|o|middle|medium": {
+      "count": 2,
+      "sum": 9.528794103094718,
+      "squares": 45.407129215022124,
+      "errors": 0,
+      "attempts": 2
+    },
+    "s|t|last|medium": {
+      "count": 2,
+      "sum": 9.777073627680469,
+      "squares": 47.80283799843786,
+      "errors": 0,
+      "attempts": 2
+    },
+    "n|-|first|medium": {
+      "count": 1,
+      "sum": 6.008813185442595,
+      "squares": 36.10583589754878,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|n|middle|medium": {
+      "count": 1,
+      "sum": 4.820281565605037,
+      "squares": 23.23511437171175,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|o|middle|short": {
+      "count": 2,
+      "sum": 8.00903068506973,
+      "squares": 32.11994505600896,
+      "errors": 0,
+      "attempts": 2
+    },
+    "e|n|last|short": {
+      "count": 1,
+      "sum": 4.68213122712422,
+      "squares": 21.922352828011753,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|-|first|medium": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "g|a|middle|medium": {
+      "count": 3,
+      "sum": 13.369264079510682,
+      "squares": 59.757371114627674,
+      "errors": 0,
+      "attempts": 3
+    },
+    "a|g|middle|medium": {
+      "count": 1,
+      "sum": 4.948759890378168,
+      "squares": 24.49022445261574,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|a|middle|medium": {
+      "count": 1,
+      "sum": 4.143134726391533,
+      "squares": 17.16556536103144,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|t|middle|long": {
+      "count": 1,
+      "sum": 4.948759890378168,
+      "squares": 24.49022445261574,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|e|middle|long": {
+      "count": 3,
+      "sum": 13.19706260330453,
+      "squares": 58.21982843685021,
+      "errors": 0,
+      "attempts": 3
+    },
+    "n|r|middle|long": {
+      "count": 1,
+      "sum": 4.553876891600541,
+      "squares": 20.737794743853403,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|e|last|long": {
+      "count": 1,
+      "sum": 6.966967138613983,
+      "squares": 48.538631110527106,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|n|middle|short": {
+      "count": 1,
+      "sum": 4.532599493153256,
+      "squares": 20.544458165333154,
+      "errors": 0,
+      "attempts": 1
+    },
+    "m|a|middle|short": {
+      "count": 1,
+      "sum": 4.543294782270004,
+      "squares": 20.64152747860184,
+      "errors": 0,
+      "attempts": 1
+    },
+    "h|w|middle|medium": {
+      "count": 1,
+      "sum": 4.532599493153256,
+      "squares": 20.544458165333154,
+      "errors": 0,
+      "attempts": 1
+    },
+    "j|-|first|short": {
+      "count": 1,
+      "sum": 4.543294782270004,
+      "squares": 20.64152747860184,
+      "errors": 0,
+      "attempts": 1
+    },
+    "u|j|middle|short": {
+      "count": 1,
+      "sum": 5.236441962829949,
+      "squares": 27.42032443008637,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|s|middle|short": {
+      "count": 1,
+      "sum": 4.343805421853684,
+      "squares": 18.868645542925464,
+      "errors": 0,
+      "attempts": 1
+    },
+    "g|i|middle|short": {
+      "count": 1,
+      "sum": 4.941642422609304,
+      "squares": 24.41982983293195,
+      "errors": 0,
+      "attempts": 1
+    },
+    "n|g|last|short": {
+      "count": 1,
+      "sum": 4.836281906951478,
+      "squares": 23.389622683506225,
+      "errors": 0,
+      "attempts": 1
+    },
+    "p|-|first|long": {
+      "count": 2,
+      "sum": 10.910532647678746,
+      "squares": 59.528624776587606,
+      "errors": 0,
+      "attempts": 2
+    },
+    "r|p|middle|long": {
+      "count": 2,
+      "sum": 9.086589564540008,
+      "squares": 41.28305495720368,
+      "errors": 0,
+      "attempts": 2
+    },
+    "o|r|middle|long": {
+      "count": 2,
+      "sum": 10.083305979111964,
+      "squares": 50.85653396119953,
+      "errors": 0,
+      "attempts": 2
+    },
+    "d|o|middle|long": {
+      "count": 2,
+      "sum": 10.17275103946389,
+      "squares": 51.78432719426226,
+      "errors": 0,
+      "attempts": 2
+    },
+    "u|d|middle|long": {
+      "count": 2,
+      "sum": 9.672563813902956,
+      "squares": 46.77924536701245,
+      "errors": 0,
+      "attempts": 2
+    },
+    "c|u|middle|long": {
+      "count": 2,
+      "sum": 9.640563131210074,
+      "squares": 46.4702287434235,
+      "errors": 0,
+      "attempts": 2
+    },
+    "t|c|middle|long": {
+      "count": 2,
+      "sum": 11.16336798880036,
+      "squares": 62.54877654741178,
+      "errors": 0,
+      "attempts": 2
+    },
+    "m|-|first|medium": {
+      "count": 7,
+      "sum": 39.1675885463111,
+      "squares": 220.35477676416997,
+      "errors": 0,
+      "attempts": 7
+    },
+    "u|m|middle|medium": {
+      "count": 3,
+      "sum": 16.229200436661287,
+      "squares": 87.8159048424034,
+      "errors": 0,
+      "attempts": 3
+    },
+    "c|i|last|medium": {
+      "count": 3,
+      "sum": 13.664978323659728,
+      "squares": 62.52552649511664,
+      "errors": 0,
+      "attempts": 3
+    },
+    "t|-|first|long": {
+      "count": 1,
+      "sum": 5.043425116919247,
+      "squares": 25.436136909971918,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|t|middle|long": {
+      "count": 1,
+      "sum": 4.955827057601261,
+      "squares": 24.56022182485277,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|r|middle|long": {
+      "count": 1,
+      "sum": 4.820281565605037,
+      "squares": 23.23511437171175,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|a|middle|long": {
+      "count": 1,
+      "sum": 4.543294782270004,
+      "squares": 20.64152747860184,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|n|middle|long": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "g|n|last|long": {
+      "count": 3,
+      "sum": 14.468421509909614,
+      "squares": 69.81158295053373,
+      "errors": 0,
+      "attempts": 3
+    },
+    "d|-|first|long": {
+      "count": 1,
+      "sum": 5.043425116919247,
+      "squares": 25.436136909971918,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|d|middle|long": {
+      "count": 1,
+      "sum": 4.1588830833596715,
+      "squares": 17.296308501055247,
+      "errors": 0,
+      "attempts": 1
+    },
+    "f|i|middle|long": {
+      "count": 1,
+      "sum": 4.6913478822291435,
+      "squares": 22.00874495209587,
+      "errors": 0,
+      "attempts": 1
+    },
+    "f|f|middle|long": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|f|middle|long": {
+      "count": 1,
+      "sum": 5.384495062789089,
+      "squares": 28.992787081200074,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|m|middle|medium": {
+      "count": 4,
+      "sum": 15.879139740627885,
+      "squares": 63.375694302239445,
+      "errors": 0,
+      "attempts": 4
+    },
+    "s|e|middle|medium": {
+      "count": 3,
+      "sum": 15.339014040565651,
+      "squares": 78.43444921104683,
+      "errors": 0,
+      "attempts": 3
+    },
+    "s|s|middle|medium": {
+      "count": 2,
+      "sum": 9.876527370953344,
+      "squares": 48.80073601581411,
+      "errors": 0,
+      "attempts": 2
+    },
+    "a|s|middle|medium": {
+      "count": 2,
+      "sum": 9.99706896615766,
+      "squares": 49.978901465175596,
+      "errors": 0,
+      "attempts": 2
+    },
+    "e|g|last|medium": {
+      "count": 2,
+      "sum": 9.984329940380228,
+      "squares": 49.850078690700514,
+      "errors": 0,
+      "attempts": 2
+    },
+    "c|-|first|short": {
+      "count": 4,
+      "sum": 20.21537487285131,
+      "squares": 102.80709430369097,
+      "errors": 0,
+      "attempts": 4
+    },
+    "a|c|middle|short": {
+      "count": 3,
+      "sum": 14.841964971802277,
+      "squares": 73.45089020231323,
+      "errors": 0,
+      "attempts": 3
+    },
+    "v|r|middle|long": {
+      "count": 1,
+      "sum": 5.455321115357702,
+      "squares": 29.760528471667598,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|v|middle|long": {
+      "count": 1,
+      "sum": 5.236441962829949,
+      "squares": 27.42032443008637,
+      "errors": 0,
+      "attempts": 1
+    },
+    "d|e|last|long": {
+      "count": 1,
+      "sum": 5.043425116919247,
+      "squares": 25.436136909971918,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|b|middle|short": {
+      "count": 1,
+      "sum": 3.828641396489095,
+      "squares": 14.658494942909968,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|o|middle|short": {
+      "count": 2,
+      "sum": 10.005005695726476,
+      "squares": 50.0558460967181,
+      "errors": 0,
+      "attempts": 2
+    },
+    "k|o|last|short": {
+      "count": 1,
+      "sum": 5.231108616854587,
+      "squares": 27.364497361330308,
+      "errors": 0,
+      "attempts": 1
+    },
+    "p|-|first|short": {
+      "count": 3,
+      "sum": 16.772605324267357,
+      "squares": 93.8427535852754,
+      "errors": 0,
+      "attempts": 3
+    },
+    "o|p|middle|short": {
+      "count": 2,
+      "sum": 10.372772173357248,
+      "squares": 53.801201489597894,
+      "errors": 0,
+      "attempts": 2
+    },
+    "c|s|middle|medium": {
+      "count": 2,
+      "sum": 10.838658918173572,
+      "squares": 58.76078795828546,
+      "errors": 0,
+      "attempts": 2
+    },
+    "o|o|middle|medium": {
+      "count": 2,
+      "sum": 9.761923988214342,
+      "squares": 47.6549442046437,
+      "errors": 0,
+      "attempts": 2
+    },
+    "l|o|last|medium": {
+      "count": 3,
+      "sum": 15.863220691502637,
+      "squares": 83.88377549288516,
+      "errors": 0,
+      "attempts": 3
+    },
+    "o|c|middle|short": {
+      "count": 1,
+      "sum": 4.343805421853684,
+      "squares": 18.868645542925464,
+      "errors": 0,
+      "attempts": 1
+    },
+    "f|o|middle|medium": {
+      "count": 2,
+      "sum": 8.889308319842847,
+      "squares": 39.52536996588815,
+      "errors": 0,
+      "attempts": 2
+    },
+    "f|f|middle|medium": {
+      "count": 2,
+      "sum": 9.528794103094718,
+      "squares": 45.407129215022124,
+      "errors": 0,
+      "attempts": 2
+    },
+    "e|f|middle|medium": {
+      "count": 1,
+      "sum": 4.941642422609304,
+      "squares": 24.41982983293195,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|p|middle|short": {
+      "count": 1,
+      "sum": 4.343805421853684,
+      "squares": 18.868645542925464,
+      "errors": 0,
+      "attempts": 1
+    },
+    "g|a|middle|short": {
+      "count": 1,
+      "sum": 4.700480365792417,
+      "squares": 22.09451566920001,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|g|last|short": {
+      "count": 1,
+      "sum": 5.056245805348308,
+      "squares": 25.565621644102357,
+      "errors": 0,
+      "attempts": 1
+    },
+    "a|s|middle|short": {
+      "count": 4,
+      "sum": 20.382288439309978,
+      "squares": 103.90636309628607,
+      "errors": 0,
+      "attempts": 4
+    },
+    "j|o|middle|medium": {
+      "count": 1,
+      "sum": 5.313205979041787,
+      "squares": 28.230157775725395,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|j|middle|medium": {
+      "count": 1,
+      "sum": 4.68213122712422,
+      "squares": 21.922352828011753,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|c|last|medium": {
+      "count": 1,
+      "sum": 5.147494476813453,
+      "squares": 26.496699388825,
+      "errors": 0,
+      "attempts": 1
+    },
+    "m|o|middle|medium": {
+      "count": 2,
+      "sum": 10.91490662950186,
+      "squares": 59.56760245792034,
+      "errors": 0,
+      "attempts": 2
+    },
+    "n|e|last|medium": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|-|first|medium": {
+      "count": 1,
+      "sum": 4.941642422609304,
+      "squares": 24.41982983293195,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|h|middle|medium": {
+      "count": 1,
+      "sum": 4.820281565605037,
+      "squares": 23.23511437171175,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|r|middle|medium": {
+      "count": 3,
+      "sum": 13.87208463444573,
+      "squares": 64.32009373189781,
+      "errors": 0,
+      "attempts": 3
+    },
+    "e|e|last|medium": {
+      "count": 1,
+      "sum": 4.948759890378168,
+      "squares": 24.49022445261574,
+      "errors": 0,
+      "attempts": 1
+    },
+    "d|e|last|short": {
+      "count": 2,
+      "sum": 10.607079990957612,
+      "squares": 56.30377337507774,
+      "errors": 0,
+      "attempts": 2
+    },
+    "r|e|last|short": {
+      "count": 2,
+      "sum": 10.770657631639086,
+      "squares": 59.42157553630405,
+      "errors": 1,
+      "attempts": 2
+    },
+    "o|c|middle|medium": {
+      "count": 2,
+      "sum": 7.377758908227872,
+      "squares": 27.657470076976185,
+      "errors": 0,
+      "attempts": 2
+    },
+    "p|m|middle|medium": {
+      "count": 1,
+      "sum": 5.14166355650266,
+      "squares": 26.436704128267586,
+      "errors": 0,
+      "attempts": 1
+    },
+    "n|a|middle|medium": {
+      "count": 1,
+      "sum": 5.3230099791384085,
+      "squares": 28.334435238007078,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|n|last|medium": {
+      "count": 1,
+      "sum": 5.384495062789089,
+      "squares": 28.992787081200074,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|m|middle|medium": {
+      "count": 1,
+      "sum": 5.384495062789089,
+      "squares": 28.992787081200074,
+      "errors": 0,
+      "attempts": 1
+    },
+    "d|o|middle|medium": {
+      "count": 1,
+      "sum": 5.236441962829949,
+      "squares": 27.42032443008637,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|a|middle|short": {
+      "count": 1,
+      "sum": 4.820281565605037,
+      "squares": 23.23511437171175,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|s|middle|medium": {
+      "count": 1,
+      "sum": 5.231108616854587,
+      "squares": 27.364497361330308,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|y|middle|medium": {
+      "count": 1,
+      "sum": 5.056245805348308,
+      "squares": 25.565621644102357,
+      "errors": 0,
+      "attempts": 1
+    },
+    "m|e|middle|medium": {
+      "count": 2,
+      "sum": 10.118840838375274,
+      "squares": 51.19549011253167,
+      "errors": 0,
+      "attempts": 2
+    },
+    "s|m|last|medium": {
+      "count": 1,
+      "sum": 4.9344739331306915,
+      "squares": 24.349032996746278,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|f|middle|medium": {
+      "count": 1,
+      "sum": 4.700480365792417,
+      "squares": 22.09451566920001,
+      "errors": 0,
+      "attempts": 1
+    },
+    "p|a|last|short": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "l|-|first|short": {
+      "count": 4,
+      "sum": 22.31148951022896,
+      "squares": 125.96460189040928,
+      "errors": 1,
+      "attempts": 4
+    },
+    "o|l|middle|short": {
+      "count": 2,
+      "sum": 10.289158033316113,
+      "squares": 52.933403517092586,
+      "errors": 0,
+      "attempts": 2
+    },
+    "i|l|middle|short": {
+      "count": 1,
+      "sum": 5.049856007249537,
+      "squares": 25.501045693954236,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|i|middle|short": {
+      "count": 1,
+      "sum": 4.543294782270004,
+      "squares": 20.64152747860184,
+      "errors": 0,
+      "attempts": 1
+    },
+    "b|e|last|short": {
+      "count": 1,
+      "sum": 5.521460917862246,
+      "squares": 30.486530667480196,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|e|middle|short": {
+      "count": 2,
+      "sum": 10.37860309366804,
+      "squares": 53.86119675015531,
+      "errors": 0,
+      "attempts": 2
+    },
+    "r|-|first|medium": {
+      "count": 1,
+      "sum": 5.37989735354046,
+      "squares": 28.94329553463164,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|e|middle|medium": {
+      "count": 1,
+      "sum": 5.147494476813453,
+      "squares": 26.496699388825,
+      "errors": 0,
+      "attempts": 1
+    },
+    "u|t|middle|medium": {
+      "count": 1,
+      "sum": 4.127134385045092,
+      "squares": 17.033238232221528,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|u|middle|medium": {
+      "count": 1,
+      "sum": 4.948759890378168,
+      "squares": 24.49022445261574,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|u|last|short": {
+      "count": 1,
+      "sum": 4.543294782270004,
+      "squares": 20.64152747860184,
+      "errors": 0,
+      "attempts": 1
+    },
+    "l|e|middle|medium": {
+      "count": 2,
+      "sum": 9.545812108263812,
+      "squares": 45.56929740057922,
+      "errors": 1,
+      "attempts": 2
+    },
+    "s|l|last|medium": {
+      "count": 2,
+      "sum": 10.165582549985277,
+      "squares": 51.71353035807658,
+      "errors": 1,
+      "attempts": 2
+    },
+    "e|-|first|medium": {
+      "count": 1,
+      "sum": 5.641907070938114,
+      "squares": 31.831115397101488,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|g|middle|short": {
+      "count": 1,
+      "sum": 4.127134385045092,
+      "squares": 17.033238232221528,
+      "errors": 0,
+      "attempts": 1
+    },
+    "d|o|last|short": {
+      "count": 1,
+      "sum": 4.820281565605037,
+      "squares": 23.23511437171175,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|e|last|short": {
+      "count": 3,
+      "sum": 15.239154170606582,
+      "squares": 77.43363008138795,
+      "errors": 0,
+      "attempts": 3
+    },
+    "b|m|middle|medium": {
+      "count": 1,
+      "sum": 5.043425116919247,
+      "squares": 25.436136909971918,
+      "errors": 0,
+      "attempts": 1
+    },
+    "n|o|middle|medium": {
+      "count": 1,
+      "sum": 4.532599493153256,
+      "squares": 20.544458165333154,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|n|middle|medium": {
+      "count": 1,
+      "sum": 4.700480365792417,
+      "squares": 22.09451566920001,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|t|middle|medium": {
+      "count": 1,
+      "sum": 4.941642422609304,
+      "squares": 24.41982983293195,
+      "errors": 0,
+      "attempts": 1
+    },
+    "v|o|middle|short": {
+      "count": 1,
+      "sum": 4.143134726391533,
+      "squares": 17.16556536103144,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|a|middle|short": {
+      "count": 2,
+      "sum": 9.233079858945672,
+      "squares": 42.63897383453316,
+      "errors": 0,
+      "attempts": 2
+    },
+    "s|y|last|short": {
+      "count": 2,
+      "sum": 10.090423446880829,
+      "squares": 50.92692858088333,
+      "errors": 0,
+      "attempts": 2
+    },
+    "e|l|last|short": {
+      "count": 2,
+      "sum": 9.961945122107696,
+      "squares": 49.67181849997934,
+      "errors": 0,
+      "attempts": 2
+    },
+    "p|u|last|short": {
+      "count": 1,
+      "sum": 5.153291594497779,
+      "squares": 26.556414257921464,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|s|middle|medium": {
+      "count": 1,
+      "sum": 4.8283137373023015,
+      "squares": 23.312613545822117,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|u|middle|medium": {
+      "count": 1,
+      "sum": 5.062595033026967,
+      "squares": 25.629868468429315,
+      "errors": 0,
+      "attempts": 1
+    },
+    "h|t|last|medium": {
+      "count": 1,
+      "sum": 4.343805421853684,
+      "squares": 18.868645542925464,
+      "errors": 0,
+      "attempts": 1
+    },
+    "h|s|middle|long": {
+      "count": 2,
+      "sum": 8.270269111436624,
+      "squares": 34.19880359325297,
+      "errors": 0,
+      "attempts": 2
+    },
+    "i|h|middle|long": {
+      "count": 1,
+      "sum": 5.926926025970411,
+      "squares": 35.1284521173254,
+      "errors": 0,
+      "attempts": 1
+    },
+    "p|i|middle|long": {
+      "count": 1,
+      "sum": 5.638354669333745,
+      "squares": 31.79104337719765,
+      "errors": 0,
+      "attempts": 1
+    },
+    "p|p|middle|long": {
+      "count": 2,
+      "sum": 10.484361490613288,
+      "squares": 55.56775161901976,
+      "errors": 0,
+      "attempts": 2
+    },
+    "i|p|middle|long": {
+      "count": 2,
+      "sum": 10.70683352539415,
+      "squares": 57.32137588449639,
+      "errors": 0,
+      "attempts": 2
+    },
+    "w|e|middle|short": {
+      "count": 1,
+      "sum": 4.709530201312334,
+      "squares": 22.17967471707299,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|w|last|short": {
+      "count": 1,
+      "sum": 5.231108616854587,
+      "squares": 27.364497361330308,
+      "errors": 0,
+      "attempts": 1
+    },
+    "r|c|middle|medium": {
+      "count": 1,
+      "sum": 5.308267697401205,
+      "squares": 28.177705947273093,
+      "errors": 0,
+      "attempts": 1
+    },
+    "d|e|middle|medium": {
+      "count": 1,
+      "sum": 5.14166355650266,
+      "squares": 26.436704128267586,
+      "errors": 0,
+      "attempts": 1
+    },
+    "i|d|middle|medium": {
+      "count": 1,
+      "sum": 4.700480365792417,
+      "squares": 22.09451566920001,
+      "errors": 0,
+      "attempts": 1
+    },
+    "t|i|last|medium": {
+      "count": 1,
+      "sum": 4.820281565605037,
+      "squares": 23.23511437171175,
+      "errors": 0,
+      "attempts": 1
+    },
+    "w|o|middle|short": {
+      "count": 1,
+      "sum": 4.700480365792417,
+      "squares": 22.09451566920001,
+      "errors": 0,
+      "attempts": 1
+    },
+    "n|w|last|short": {
+      "count": 1,
+      "sum": 4.948759890378168,
+      "squares": 24.49022445261574,
+      "errors": 0,
+      "attempts": 1
+    },
+    "y|-|first|medium": {
+      "count": 1,
+      "sum": 5.459585514144159,
+      "squares": 29.80707398625274,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|y|middle|medium": {
+      "count": 1,
+      "sum": 6.80903930604298,
+      "squares": 46.363016271238266,
+      "errors": 1,
+      "attempts": 1
+    },
+    "e|c|middle|medium": {
+      "count": 1,
+      "sum": 5.231108616854587,
+      "squares": 27.364497361330308,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|n|last|short": {
+      "count": 1,
+      "sum": 4.543294782270004,
+      "squares": 20.64152747860184,
+      "errors": 0,
+      "attempts": 1
+    },
+    "o|h|middle|long": {
+      "count": 1,
+      "sum": 5.4510384535657,
+      "squares": 29.71382022225194,
+      "errors": 0,
+      "attempts": 1
+    },
+    "p|o|middle|long": {
+      "count": 1,
+      "sum": 5.638354669333745,
+      "squares": 31.79104337719765,
+      "errors": 0,
+      "attempts": 1
+    },
+    "e|l|middle|short": {
+      "count": 1,
+      "sum": 4.3694478524670215,
+      "squares": 19.092074535428665,
+      "errors": 0,
+      "attempts": 1
+    },
+    "s|s|last|short": {
+      "count": 1,
+      "sum": 4.820281565605037,
+      "squares": 23.23511437171175,
+      "errors": 0,
+      "attempts": 1
+    }
+  },
+  "cleanMs": 145.6167984593245,
+  "repairMs": 606.0527635476486
+}

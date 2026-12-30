@@ -83,5 +83,6 @@
         "Willem",
         "Willett",
         "Zave"
-    ]
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:venv"
 }
