@@ -1,8 +1,7 @@
 // --- Gameplay ---
 const TITLE = 'Typing Test';
-const GAME_SECONDS = 120;
 const TICK_RATE = 1000 / 60;
-const GAME_FRAMES = GAME_SECONDS * 60;
+const FRAMES_PER_MINUTE = 60 * 60;
 const GAME_OVER_DELAY = 2 * 60;
 const PROMPT_THROB_SECONDS = 1.5;
 const KEYS_PER_WORD = 5;
@@ -13,13 +12,16 @@ const WPM_BAR_MAX = 200;
 const WPM_TICK = 60;
 const KEYPRESS_SOUND_CHANNELS = 4;
 const KEYPRESS_SOUND_VOLUME = 0.7;
+const KEYBOARD_PREVIEW_TEXT = 'The';
+const KEYBOARD_PREVIEW_GAPS = [96, 78];
 const DING_SOUND_CHANNELS = 2;
 const DING_SOUND_VOLUME = 0.75;
 const ERROR_SOUND_CHANNELS = 1;
 const ERROR_SOUND_VOLUME = 1.0;
 const HIGH_SCORE_COOKIE = 'typerBHighScore';
-const HIGH_SCORE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
+const COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 const SOUND_MUTED_COOKIE = 'typerBSoundMuted';
+const OPTIONS_COOKIE = 'typerBOptions';
 const SOUND_BUTTON_WIDTH = 132;
 const SOUND_BUTTON_HEIGHT = 32;
 const SOUND_BUTTON_MARGIN = 16;
@@ -28,14 +30,35 @@ const KEYPRESS_SOUNDS = [
     '../whack/resources/freesound_community-mech-keyboard-02-102918.mp3',
     '../whack/resources/koiroylers-keyboard-press-351952.mp3',
 ];
+const CLACKETY_MODULE = './vendor/clackety-0.4.0/dist/index.js';
+const CLACKETY_WEBSITE = 'https://clackety.dev/';
+const CLACKETY_CREDIT = 'Keyboard sounds courtesy of ';
 const DING_SOUND = '../font-wars/resources/sounds/91924__Benboncan__Till_With_Bell.ogg';
 const ERROR_SOUND = '../font-wars/resources/sounds/476177__unadamlar__wrong-choice.wav';
 const SENTENCE_FILES = Array.from({ length: 20 }, (_, i) => `data/sentences-${String(i + 1).padStart(2, '0')}.txt`);
+const COMMON_WORDS_FILE = 'data/common-words.json?v=2';
+const HARD_WORDS_FILE = '../font-wars/resources/words.txt';
+const WORD_LIMITS = [250, 500, 1000, 2000];
+const RECENT_WORD_LIMIT = 5;
+const PASSWORD_MIN_LENGTH = 6;
+const PASSWORD_MAX_LENGTH = 12;
+const PASSWORD_CHAR_GROUPS = [
+    'abcdefghijklmnopqrstuvwxyz',
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    '0123456789',
+    "`~!@#$%^&*()_-=+[{]}\\|;:'\",<.>/?",
+];
+const PASSWORD_CHARACTERS = PASSWORD_CHAR_GROUPS.join('');
+const ZIPF_TOTALS = Array.from({ length: WORD_LIMITS.at(-1) }, (_, index) => 1 / (index + 1));
+for (let index = 1; index < ZIPF_TOTALS.length; index++) {
+    ZIPF_TOTALS[index] += ZIPF_TOTALS[index - 1];
+}
 // --- Colors ---
 const COLOR_BG = '#ffffff';
 const COLOR_TEXT = '#000000';
 const COLOR_DIM = '#555555';
 const COLOR_INACTIVE = '#888888';
+const COLOR_DISABLED_BORDER = '#aaaaaa';
 const COLOR_GOOD = '#22cc22';
 const COLOR_BAD = '#cc0000';
 const COLOR_PANEL = '#eeeeee';
@@ -57,20 +80,27 @@ function isResumeKey(e) {
     return isPrintableKey(e) || e.key === 'Backspace' || e.key === 'Enter' || e.key === 'Escape';
 }
 
-function readHighScore() {
+function highScoreCookie({ minutes, wordLimit, distribution }) {
+    const source = WORD_LIMITS.includes(wordLimit) ? `${wordLimit}-${distribution}` : wordLimit || 'sentences';
+    const duration = minutes < 1 ? `${Math.round(minutes * 60)}s` : minutes;
+
+    return `${HIGH_SCORE_COOKIE}-${duration}-${source}`;
+}
+
+function readHighScore(configuration) {
     const cookies = document.cookie ? document.cookie.split('; ') : [];
-    const prefix = `${HIGH_SCORE_COOKIE}=`;
+    const prefix = `${highScoreCookie(configuration)}=`;
     const cookie = cookies.find(c => c.startsWith(prefix));
 
     if (!cookie) return 0;
 
-    const value = parseInt(decodeURIComponent(cookie.slice(prefix.length)), 10);
+    const value = Number(cookie.slice(prefix.length));
 
     return Number.isFinite(value) ? value : 0;
 }
 
-function writeHighScore(score) {
-    document.cookie = `${HIGH_SCORE_COOKIE}=${encodeURIComponent(score)}; max-age=${HIGH_SCORE_COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
+function writeHighScore(configuration, score) {
+    document.cookie = `${highScoreCookie(configuration)}=${score}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
 }
 
 function readSoundMuted() {
@@ -81,7 +111,26 @@ function readSoundMuted() {
 }
 
 function writeSoundMuted(muted) {
-    document.cookie = `${SOUND_MUTED_COOKIE}=${muted}; max-age=${HIGH_SCORE_COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
+    document.cookie = `${SOUND_MUTED_COOKIE}=${muted}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
+}
+
+function readSavedOptions() {
+    const prefix = `${OPTIONS_COOKIE}=`;
+    const cookie = document.cookie.split('; ').find(entry => entry.startsWith(prefix));
+
+    if (!cookie) return {};
+
+    try {
+        return JSON.parse(decodeURIComponent(cookie.slice(prefix.length)));
+    } catch {
+        return {};
+    }
+}
+
+function writeSavedOptions(values) {
+    const encoded = encodeURIComponent(JSON.stringify(values));
+
+    document.cookie = `${OPTIONS_COOKIE}=${encoded}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
 }
 
 function promptThrobAlpha(frame) {
@@ -101,6 +150,19 @@ function shuffle(items) {
     }
 
     return copy;
+}
+
+function randomItem(items) {
+    return items[Math.floor(Math.random() * items.length)];
+}
+
+function passwordPrompt() {
+    const length = PASSWORD_MIN_LENGTH + Math.floor(Math.random() * (PASSWORD_MAX_LENGTH - PASSWORD_MIN_LENGTH + 1));
+    const characters = PASSWORD_CHAR_GROUPS.map(randomItem);
+
+    while (characters.length < length) characters.push(randomItem(PASSWORD_CHARACTERS));
+
+    return shuffle(characters).join('');
 }
 
 function countWordsWithMistakes(typed, target) {
@@ -206,17 +268,431 @@ class SoundPool {
     }
 }
 
+class KeyboardSounds {
+    constructor(classic) {
+        this.classic = classic;
+        this.previewTimers = [];
+    }
+
+    select(pack) {
+        this.stopPreview();
+        this.keyboard?.destroy().catch(() => { });
+        this.keyboard = null;
+        this.loading = null;
+        this.failed = false;
+        this.pack = pack;
+        this.preload();
+    }
+
+    preload() {
+        if (this.muted || this.loading || this.pack === 'classic' || this.pack === 'off' || !this.pack) return;
+
+        const pack = this.pack;
+        const loading = import(CLACKETY_MODULE).then(async ({ clackety }) => {
+            if (this.loading !== loading) return;
+
+            this.keyboard = clackety({ switch: pack, volume: this.muted ? 0 : KEYPRESS_SOUND_VOLUME });
+            await this.keyboard.preload();
+        }).catch(() => {
+            if (this.loading === loading) this.failed = true;
+        });
+
+        this.loading = loading;
+    }
+
+    setMuted(muted) {
+        this.muted = muted;
+        if (muted) this.stopPreview();
+        this.classic.setMuted(muted);
+        this.keyboard?.setVolume(muted ? 0 : KEYPRESS_SOUND_VOLUME);
+        this.preload();
+    }
+
+    async preview() {
+        this.stopPreview();
+        if (this.muted || this.pack === 'off') return;
+
+        const preview = Symbol();
+        this.previewToken = preview;
+
+        if (this.loading) await this.loading;
+        if (this.previewToken !== preview) return;
+
+        const schedule = (code, phase, delay) => {
+            if (delay === 0) this.play(code, phase);
+            else this.previewTimers.push(setTimeout(() => this.play(code, phase), delay));
+        };
+        let time = 0;
+
+        for (const [index, character] of Array.from(KEYBOARD_PREVIEW_TEXT).entries()) {
+            const code = `Key${character.toUpperCase()}`;
+            const hold = 35 + (index % 3) * 7;
+
+            schedule(code, 'down', time);
+            schedule(code, 'up', time + hold);
+            time += KEYBOARD_PREVIEW_GAPS[index] ?? 0;
+        }
+    }
+
+    stopPreview() {
+        this.previewToken = null;
+        for (const timer of this.previewTimers) clearTimeout(timer);
+        this.previewTimers.length = 0;
+    }
+
+    play(code, phase = 'down') {
+        if (this.muted || this.pack === 'off') return;
+
+        if (this.pack === 'classic' || this.failed) {
+            if (phase === 'down') this.classic.play();
+        } else if (this.keyboard) {
+            void this.keyboard.play(code, phase, 150).catch(() => { });
+        }
+    }
+}
+
+function containsPoint(bounds, x, y) {
+    return x >= bounds.x && x <= bounds.x + bounds.width && y >= bounds.y && y <= bounds.y + bounds.height;
+}
+
+function drawCanvasButton(ctx, bounds, label, { selected = false, focused = false, disabled = false } = {}) {
+    const { x, y, width, height } = bounds;
+
+    ctx.save();
+    ctx.fillStyle = selected && !disabled ? COLOR_TEXT : COLOR_BG;
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeStyle = disabled ? COLOR_DISABLED_BORDER : COLOR_TEXT;
+    ctx.lineWidth = focused ? 3 : 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+    ctx.fillStyle = disabled ? COLOR_INACTIVE : selected ? COLOR_BG : COLOR_TEXT;
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + width / 2, y + height / 2, width - 12);
+    ctx.restore();
+}
+
+class CanvasOptions {
+    constructor(rows) {
+        const saved = readSavedOptions();
+
+        this.rows = rows;
+        this.values = Object.fromEntries(rows.map(row => {
+            const choice = row.choices.find(option => option.value === saved?.[row.key]);
+
+            return [row.key, choice?.value ?? row.defaultValue ?? row.choices[0].value];
+        }));
+        this.open = false;
+        this.focus = 0;
+    }
+
+    select(row, value) {
+        if (!this.isEnabled(row) || this.values[row.key] === value) return;
+
+        this.values[row.key] = value;
+        writeSavedOptions(this.values);
+        row.onSelect?.(value);
+    }
+
+    isEnabled(row, values = this.values) {
+        return !row.when || row.when(values);
+    }
+
+    summary(values) {
+        return this.rows
+            .filter(row => row.summary !== false && this.isEnabled(row, values))
+            .map(row => row.choices.find(choice => choice.value === values[row.key]).label)
+            .join(' / ');
+    }
+
+    layout(ctx) {
+        const rows = this.rows;
+        const labels = [];
+        let top = 110;
+        const buttons = rows.flatMap((row, rowIndex) => {
+            const rowTop = top;
+            const disabled = !this.isEnabled(row);
+            const columns = row.breakAt ? Math.max(row.breakAt, row.choices.length - row.breakAt) : row.choices.length;
+            const buttonWidth = row.buttonWidth ?? (columns > 4 ? 98 : 114);
+
+            labels.push({ text: row.label, y: rowTop + 16, disabled });
+            top += row.breakAt ? 94 : 54;
+
+            return row.choices.map((choice, index) => {
+                const wrapped = row.breakAt && index >= row.breakAt;
+                const column = wrapped ? index - row.breakAt : index;
+
+                return {
+                    ...choice,
+                    row,
+                    rowIndex,
+                    disabled,
+                    bounds: { x: 222 + column * (buttonWidth + 8), y: rowTop + (wrapped ? 40 : 0), width: buttonWidth, height: 32 },
+                };
+            });
+        });
+
+        const creditX = 222;
+
+        ctx.save();
+        ctx.font = '14px monospace';
+        const linkX = creditX + ctx.measureText(CLACKETY_CREDIT).width;
+        const linkWidth = ctx.measureText(CLACKETY_WEBSITE).width;
+        ctx.restore();
+
+        buttons.push({ href: CLACKETY_WEBSITE, creditX, rowIndex: rows.length, bounds: { x: linkX, y: top - 12, width: linkWidth, height: 20 } });
+        buttons.push({ label: 'Done', rowIndex: rows.length + 1, bounds: { x: 222, y: top + 36, width: 114, height: 32 } });
+        return { buttons, labels };
+    }
+
+    drawCredit(ctx, button) {
+        const { x, y, width, height } = button.bounds;
+        const textY = y + height / 2;
+
+        ctx.save();
+        ctx.font = '14px monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = COLOR_TEXT;
+        ctx.fillText(CLACKETY_CREDIT, button.creditX, textY);
+
+        ctx.fillStyle = '#0645ad';
+        ctx.fillText(button.href, x, textY);
+        ctx.fillRect(x, textY + 7, width, 1);
+        if (this.focus === button.rowIndex) {
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.strokeRect(x - 2.5, y + 0.5, width + 5, height);
+        }
+        ctx.restore();
+    }
+
+    draw(ctx) {
+        const { buttons, labels } = this.layout(ctx);
+
+        ctx.save();
+        ctx.fillStyle = COLOR_TEXT;
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 32px monospace';
+        ctx.fillText('Options', 56, 66);
+        ctx.font = '16px monospace';
+        for (const label of labels) {
+            ctx.fillStyle = label.disabled ? COLOR_INACTIVE : COLOR_TEXT;
+            ctx.fillText(label.text, 56, label.y);
+        }
+        ctx.restore();
+
+        for (const button of buttons) {
+            if (button.href) {
+                this.drawCredit(ctx, button);
+                continue;
+            }
+
+            const selected = button.row && this.values[button.row.key] === button.value;
+
+            drawCanvasButton(ctx, button.bounds, button.label, {
+                selected,
+                focused: !button.disabled && this.focus === button.rowIndex && (selected || !button.row),
+                disabled: button.disabled,
+            });
+        }
+    }
+
+    click(ctx, x, y) {
+        const button = this.layout(ctx).buttons.find(item => containsPoint(item.bounds, x, y));
+
+        if (!button || button.disabled) return;
+        if (button.href) {
+            if (this.focus === button.rowIndex) this.focus--;
+            this.openCredit();
+        } else if (button.row) {
+            this.focus = button.rowIndex;
+            this.select(button.row, button.value);
+        } else {
+            this.open = false;
+        }
+    }
+
+    openCredit() {
+        window.open(CLACKETY_WEBSITE, '_blank', 'noopener,noreferrer');
+    }
+
+    keydown(event) {
+        const rows = this.rows;
+        const row = rows[this.focus];
+        const creditFocused = this.focus === rows.length;
+
+        switch (event.key) {
+            case 'ArrowUp':
+            case 'ArrowDown': {
+                const direction = event.key === 'ArrowUp' ? -1 : 1;
+                let next = this.focus + direction;
+
+                while (rows[next] && !this.isEnabled(rows[next])) next += direction;
+                if (next >= 0 && next <= rows.length + 1) this.focus = next;
+                break;
+            }
+            case 'ArrowLeft':
+            case 'ArrowRight': {
+                if (!row) break;
+
+                const direction = event.key === 'ArrowLeft' ? -1 : 1;
+                const current = row.choices.findIndex(choice => choice.value === this.values[row.key]);
+                const next = Math.max(0, Math.min(row.choices.length - 1, current + direction));
+
+                this.select(row, row.choices[next].value);
+                break;
+            }
+            case ' ':
+            case 'Enter':
+                if (creditFocused) this.openCredit();
+                else if (event.key === 'Enter' || !row) this.open = false;
+                break;
+            case 'Escape':
+                this.open = false;
+                break;
+            default:
+                return;
+        }
+
+        event.preventDefault();
+    }
+}
+
 class Game {
     constructor(ctx, width, height) {
         this.ctx = ctx;
         this.width = width;
         this.height = height;
         this.sentences = [];
+        this.commonWords = [];
+        this.wordLoadError = false;
+        this.hardWords = [];
+        this.hardWordLoadError = false;
+        this.options = new CanvasOptions([
+            {
+                key: 'wordLimit',
+                label: 'Text source',
+                breakAt: 3,
+                choices: [
+                    { value: 0, label: 'Sentences' },
+                    { value: 'hard-words', label: 'Hard words' },
+                    { value: 'passwords', label: 'Passwords' },
+                    ...WORD_LIMITS.map(limit => ({ value: limit, label: `Top ${limit.toLocaleString('en-US')}` })),
+                ],
+            },
+            {
+                key: 'distribution',
+                label: 'Distribution',
+                choices: [{ value: 'zipf', label: 'Natural' }, { value: 'uniform', label: 'Uniform' }],
+                when: ({ wordLimit }) => WORD_LIMITS.includes(wordLimit),
+            },
+            {
+                key: 'minutes',
+                label: 'Duration',
+                defaultValue: 2,
+                choices: [
+                    { value: 10 / 60, label: '10 sec' },
+                    { value: 30 / 60, label: '30 sec' },
+                    ...[1, 2, 5].map(minutes => ({ value: minutes, label: `${minutes} min` })),
+                ],
+            },
+            {
+                key: 'keyboardSounds',
+                label: 'Keyboard Sounds',
+                breakAt: 3,
+                buttonWidth: 180,
+                summary: false,
+                choices: [
+                    { value: 'classic', label: 'Classic' },
+                    { value: 'ibm-buckling-spring', label: 'IBM Buckling Spring' },
+                    { value: 'novelkeys-cream', label: 'NovelKeys Cream' },
+                    { value: 'alps-skcm-blue', label: 'Alps SKCM Blue' },
+                    { value: 'everglide-crystal-purple', label: 'Everglide Crystal Purple' },
+                    { value: 'off', label: 'Off' },
+                ],
+                onSelect: pack => {
+                    keypressSounds.select(pack);
+                    void keypressSounds.preview();
+                },
+            },
+        ]);
+        keypressSounds.select(this.options.values.keyboardSounds);
         this.nextGameStartIndex = 0;
-        this.loading = true;
         this.loadError = false;
         this.reset();
         this.loadSentences();
+        this.loadCommonWords();
+        this.loadHardWords();
+    }
+
+    async loadCommonWords() {
+        try {
+            const response = await fetch(COMMON_WORDS_FILE);
+
+            if (!response.ok) throw new Error(`${COMMON_WORDS_FILE} returned ${response.status}`);
+
+            const entries = await response.json();
+
+            if (entries.length < WORD_LIMITS.at(-1)) throw new Error(`${COMMON_WORDS_FILE} is incomplete`);
+
+            this.commonWords = entries.map(([word]) => word);
+        } catch {
+            this.wordLoadError = true;
+        }
+    }
+
+    async loadHardWords() {
+        try {
+            const response = await fetch(HARD_WORDS_FILE);
+
+            if (!response.ok) throw new Error(`${HARD_WORDS_FILE} returned ${response.status}`);
+
+            const text = await response.text();
+            const words = text.split('\n').map(line => line.trim()).filter(Boolean);
+
+            if (words.length <= RECENT_WORD_LIMIT) throw new Error(`${HARD_WORDS_FILE} is incomplete`);
+
+            this.hardWords = words;
+        } catch {
+            this.hardWordLoadError = true;
+        }
+    }
+
+    randomWord() {
+        let word;
+
+        do {
+            word = this.sampleWord();
+        } while (this.recentWords.includes(word));
+
+        this.recentWords.push(word);
+        if (this.recentWords.length > RECENT_WORD_LIMIT) this.recentWords.shift();
+
+        return word;
+    }
+
+    sampleWord() {
+        const { wordLimit, distribution } = this.roundOptions;
+
+        if (wordLimit === 'hard-words') return randomItem(this.hardWords);
+        if (wordLimit === 'passwords') return passwordPrompt();
+
+        const roll = Math.random();
+
+        if (distribution === 'uniform') return this.commonWords[Math.floor(roll * wordLimit)];
+
+        const target = roll * ZIPF_TOTALS[wordLimit - 1];
+        let low = 0;
+        let high = wordLimit - 1;
+
+        while (low < high) {
+            const middle = Math.floor((low + high) / 2);
+
+            if (target < ZIPF_TOTALS[middle]) high = middle;
+            else low = middle + 1;
+        }
+
+        return this.commonWords[low];
     }
 
     loadSentences() {
@@ -234,12 +710,10 @@ class Game {
                 if (sentences.length === 0) throw new Error(`${filename} is empty`);
 
                 this.sentences.push(...shuffle(sentences));
-                this.loading = false;
             } catch (e) {
                 failedFiles++;
 
                 if (failedFiles === SENTENCE_FILES.length && this.sentences.length === 0) {
-                    this.loading = false;
                     this.loadError = true;
                 }
             }
@@ -249,6 +723,9 @@ class Game {
     reset() {
         this.frame = 0;
         this.playFrames = 0;
+        this.roundOptions = { ...this.options.values };
+        this.gameFrames = Math.round(this.roundOptions.minutes * FRAMES_PER_MINUTE);
+        this.recentWords = [];
         this.timerStarted = false;
         this.titleScreen = true;
         this.gameOver = false;
@@ -264,13 +741,14 @@ class Game {
         this.keystrokeErrors = 0;
         this.incorrectWords = 0;
         this.finalWpm = 0;
-        this.previousHighScore = readHighScore();
+        this.previousHighScore = 0;
         this.newHighScore = false;
     }
 
     startGame() {
-        if (this.sentences.length === 0) return;
+        if (!this.sourceStatus().ready) return;
 
+        keypressSounds.stopPreview();
         this.reset();
         this.titleScreen = false;
         this.startIndex = this.nextGameStartIndex;
@@ -284,7 +762,7 @@ class Game {
 
     appendSentenceToStream() {
         const sentenceIndex = this.streamNextSentenceIndex;
-        const sentence = this.sentenceAt(sentenceIndex);
+        const sentence = this.roundOptions.wordLimit ? this.randomWord() : this.sentenceAt(sentenceIndex);
 
         if (this.streamText.length > 0) {
             this.streamText += ' ';
@@ -355,14 +833,16 @@ class Game {
         this.gameOverFrame = this.frame;
         this.finalWpm = this.computeWpm();
         this.incorrectWords += countWordsWithMistakes(this.typedLine, lines.current.text);
-        this.previousHighScore = readHighScore();
+        this.previousHighScore = readHighScore(this.roundOptions);
         this.newHighScore = this.finalWpm > this.previousHighScore;
 
         if (this.newHighScore) {
-            writeHighScore(this.finalWpm);
+            writeHighScore(this.roundOptions, this.finalWpm);
         }
 
-        this.nextGameStartIndex = this.firstFreshSentenceIndex(lines.next.end);
+        if (!this.roundOptions.wordLimit) {
+            this.nextGameStartIndex = this.firstFreshSentenceIndex(lines.next.end);
+        }
     }
 
     firstFreshSentenceIndex(visibleEnd) {
@@ -453,8 +933,8 @@ class Game {
     }
 
     computeWpm() {
-        const playFrames = Math.min(this.playFrames, GAME_FRAMES);
-        const minutes = Math.max(playFrames / 60 / 60, 1 / 60);
+        const playFrames = Math.min(this.playFrames, this.gameFrames);
+        const minutes = Math.max(playFrames / FRAMES_PER_MINUTE, 1 / 60);
         const lineText = this.visibleLines().current.text;
         const currentCorrectChars = countCreditedCharacters(this.typedLine, lineText);
 
@@ -462,7 +942,7 @@ class Game {
     }
 
     timeLeftFrames() {
-        return Math.max(GAME_FRAMES - this.playFrames, 0);
+        return Math.max(this.gameFrames - this.playFrames, 0);
     }
 
     currentErrorCount() {
@@ -474,7 +954,7 @@ class Game {
     }
 
     pauseGame() {
-        if (this.loading || this.loadError || this.titleScreen || this.gameOver || this.paused) return;
+        if (this.titleScreen || this.gameOver || this.paused) return;
 
         this.paused = true;
     }
@@ -488,13 +968,13 @@ class Game {
     update() {
         this.frame++;
 
-        if (this.loading || this.loadError || this.titleScreen || this.gameOver || this.paused) return;
+        if (this.titleScreen || this.gameOver || this.paused) return;
 
         if (!this.timerStarted) return;
 
         this.playFrames++;
 
-        if (this.playFrames >= GAME_FRAMES) {
+        if (this.playFrames >= this.gameFrames) {
             this.finishGame();
         }
     }
@@ -502,6 +982,16 @@ class Game {
     drawBackground() {
         this.ctx.fillStyle = COLOR_BG;
         this.ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    drawConfiguration(values, y) {
+        this.ctx.save();
+        this.ctx.font = '18px monospace';
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.ctx.fillStyle = COLOR_INACTIVE;
+        this.ctx.fillText(this.options.summary(values), this.width / 2, y);
+        this.ctx.restore();
     }
 
     drawCenteredTitle(title, prompt) {
@@ -522,6 +1012,7 @@ class Game {
         this.ctx.fillText(prompt, this.width / 2, this.height / 2 + bigFont * 0.6);
 
         this.ctx.restore();
+        this.drawConfiguration(this.options.values, this.height / 2 + bigFont * 1.1);
     }
 
     drawHud() {
@@ -536,7 +1027,7 @@ class Game {
         const wpmBarY = this.height - 78;
         const timeBarY = this.height - 54;
         const textY = this.height - 12;
-        const timeFraction = this.gameOver ? 0 : this.timeLeftFrames() / GAME_FRAMES;
+        const timeFraction = this.gameOver ? 0 : this.timeLeftFrames() / this.gameFrames;
         const wpmFraction = Math.min(wpm / WPM_BAR_MAX, 1);
         const tickX = barX + barW * (WPM_TICK / WPM_BAR_MAX);
         const wpmText = `WPM: ${String(wpm).padEnd(3, ' ')}`;
@@ -717,9 +1208,11 @@ class Game {
         this.ctx.save();
 
         const scoreFont = 28;
-    const scoreBoxRight = this.width / 2 + 160;
+        const scoreBoxRight = this.width / 2 + 160;
         let y = this.height / 2 - scoreFont * 2.4;
         const framesSinceOver = this.frame - this.gameOverFrame;
+
+        this.drawConfiguration(this.roundOptions, y - 48);
 
         this.ctx.font = `${scoreFont}px monospace`;
         this.ctx.textAlign = 'right';
@@ -792,37 +1285,56 @@ class Game {
     }
 
     drawSoundToggle(muted) {
-        const bounds = this.soundButtonBounds();
-
-        this.ctx.save();
-        this.ctx.fillStyle = COLOR_BG;
-        this.ctx.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
-        this.ctx.strokeStyle = COLOR_TEXT;
-        this.ctx.lineWidth = 1;
-        this.ctx.strokeRect(bounds.x + 0.5, bounds.y + 0.5, bounds.width - 1, bounds.height - 1);
-        this.ctx.font = 'bold 14px monospace';
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        this.ctx.fillStyle = COLOR_TEXT;
-        this.ctx.fillText(muted ? 'Unmute Sound' : 'Mute Sound', bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-        this.ctx.restore();
+        drawCanvasButton(this.ctx, this.soundButtonBounds(), muted ? 'Unmute Sound' : 'Mute Sound');
     }
 
     isSoundToggleAt(x, y) {
-        const bounds = this.soundButtonBounds();
+        return containsPoint(this.soundButtonBounds(), x, y);
+    }
 
-        return x >= bounds.x && x <= bounds.x + bounds.width && y >= bounds.y && y <= bounds.y + bounds.height;
+    optionsButtonBounds() {
+        return { ...this.soundButtonBounds(), x: SOUND_BUTTON_MARGIN };
+    }
+
+    sourceStatus() {
+        switch (this.options.values.wordLimit) {
+            case 0:
+                return { ready: this.sentences.length > 0, failed: this.loadError, name: 'sentences' };
+            case 'hard-words':
+                return { ready: this.hardWords.length > 0, failed: this.hardWordLoadError, name: 'hard words' };
+            case 'passwords':
+                return { ready: true };
+            default:
+                return { ready: this.commonWords.length > 0, failed: this.wordLoadError, name: 'words' };
+        }
+    }
+
+    titlePrompt() {
+        const { ready, failed, name } = this.sourceStatus();
+
+        if (failed) return `Could not load ${name}`;
+        return ready ? 'Press space to start' : `Loading ${name}...`;
+    }
+
+    clickOptions(x, y) {
+        if (this.options.open) {
+            this.options.click(this.ctx, x, y);
+        } else if (containsPoint(this.optionsButtonBounds(), x, y)) {
+            if (this.titleScreen || this.gameOver) {
+                this.options.open = true;
+            } else {
+                this.reset();
+            }
+        }
     }
 
     draw() {
         this.drawBackground();
 
-        if (this.loading) {
-            this.drawCenteredTitle(TITLE, 'Loading sentences...');
-        } else if (this.loadError) {
-            this.drawCenteredTitle(TITLE, 'Could not load sentences');
+        if (this.options.open) {
+            this.options.draw(this.ctx);
         } else if (this.titleScreen) {
-            this.drawCenteredTitle(TITLE, 'Press space to start');
+            this.drawCenteredTitle(TITLE, this.titlePrompt());
         } else if (this.gameOver) {
             this.drawGameOver();
         } else {
@@ -830,20 +1342,31 @@ class Game {
             this.drawHud();
 
             if (this.paused) {
-                this.drawSoundToggle(soundMuted);
                 this.drawPauseOverlay();
             }
         }
 
-        if (!this.paused) {
-            this.drawSoundToggle(soundMuted);
+        if (!this.options.open) {
+            const label = this.titleScreen || this.gameOver ? 'Options' : 'Start Over';
+
+            drawCanvasButton(this.ctx, this.optionsButtonBounds(), label);
         }
+        this.drawSoundToggle(soundMuted);
     }
 
     keydown(e) {
         if (hasModifierKey(e)) return;
 
-        if (this.loading || this.loadError) return;
+        if (this.options.open) {
+            this.options.keydown(e);
+            return;
+        }
+
+        if ((this.titleScreen || this.gameOver) && e.key.toLowerCase() === 'o' && !e.repeat) {
+            e.preventDefault();
+            this.options.open = true;
+            return;
+        }
 
         if (this.paused) {
             if (!isResumeKey(e)) return;
@@ -907,7 +1430,7 @@ class Game {
         if (this.hasErroneousSpace(range) && e.key === nextWordFirstCharacter) {
             this.timerStarted = true;
             this.jumpToNextWord(currentText, range, e.key);
-            keypressSounds.play();
+            keypressSounds.play(e.code);
             return;
         }
 
@@ -919,7 +1442,7 @@ class Game {
                     this.advanceLine();
                 } else {
                     this.typedLine += ' ';
-                    keypressSounds.play();
+                    keypressSounds.play(e.code);
                 }
             } else {
                 this.keystrokeErrors++;
@@ -937,7 +1460,7 @@ class Game {
         if (completedWordHasMistake(typedLine, currentText)) {
             errorSound.play();
         } else {
-            keypressSounds.play();
+            keypressSounds.play(e.code);
         }
 
         this.timerStarted = true;
@@ -947,7 +1470,7 @@ class Game {
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-const keypressSounds = new SoundPool(KEYPRESS_SOUNDS, KEYPRESS_SOUND_CHANNELS, KEYPRESS_SOUND_VOLUME);
+const keypressSounds = new KeyboardSounds(new SoundPool(KEYPRESS_SOUNDS, KEYPRESS_SOUND_CHANNELS, KEYPRESS_SOUND_VOLUME));
 const dingSound = new SoundPool([DING_SOUND], DING_SOUND_CHANNELS, DING_SOUND_VOLUME);
 const errorSound = new SoundPool([ERROR_SOUND], ERROR_SOUND_CHANNELS, ERROR_SOUND_VOLUME);
 let soundMuted = readSoundMuted();
@@ -960,13 +1483,36 @@ const game = new Game(ctx, canvas.clientWidth, canvas.clientHeight);
 if (new URLSearchParams(location.search).has('debug')) {
     globalThis.typerBGame = game;
 }
-document.addEventListener('keydown', (e) => game.keydown(e));
-canvas.addEventListener('click', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * canvas.width / rect.width;
-    const y = (e.clientY - rect.top) * canvas.height / rect.height;
 
-    if (!game.isSoundToggleAt(x, y)) return;
+function canvasPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - rect.left) * canvas.width / rect.width,
+        y: (event.clientY - rect.top) * canvas.height / rect.height,
+    };
+}
+
+document.addEventListener('keydown', (e) => {
+    game.keydown(e);
+    if (!game.options.open && canvas.style.cursor) canvas.style.cursor = '';
+});
+canvas.addEventListener('pointermove', (e) => {
+    const { x, y } = canvasPoint(e);
+    const overLink = game.options.open && game.options.layout(ctx).buttons.some(button => button.href && containsPoint(button.bounds, x, y));
+
+    canvas.style.cursor = overLink ? 'pointer' : '';
+});
+canvas.addEventListener('pointerleave', () => {
+    canvas.style.cursor = '';
+});
+canvas.addEventListener('click', (e) => {
+    const { x, y } = canvasPoint(e);
+
+    if (!game.isSoundToggleAt(x, y)) {
+        game.clickOptions(x, y);
+        return;
+    }
 
     soundMuted = !soundMuted;
     keypressSounds.setMuted(soundMuted);
