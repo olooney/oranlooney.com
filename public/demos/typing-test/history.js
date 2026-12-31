@@ -8,8 +8,9 @@ function scoreKey({ wordLimit, distribution, seconds }) {
     return `${duration}-${source}`;
 }
 
-function summarize(games) {
+function summarize(games, bySource = true) {
     const totals = { duration: 0, characters: 0, best: null, average: null, keyRate: null, wordRate: null };
+    const groups = new Map();
     let scoredSeconds = 0;
     let keyAttempts = 0;
     let keyErrors = 0;
@@ -18,6 +19,10 @@ function summarize(games) {
 
     for (const game of games) {
         totals.duration += game.duration;
+        if (bySource) {
+            if (!groups.has(game.wordLimit)) groups.set(game.wordLimit, []);
+            groups.get(game.wordLimit).push(game);
+        }
         totals.best = Math.max(totals.best ?? 0, game.wpm);
         totals.characters += game.characters;
         scoredSeconds += game.duration;
@@ -31,6 +36,7 @@ function summarize(games) {
     if (keyAttempts) totals.keyRate = keyErrors / keyAttempts;
     if (wordAttempts) totals.wordRate = wordErrors / wordAttempts;
     totals.words = totals.characters / KEYS_PER_WORD;
+    if (bySource) totals.bySource = new Map(Array.from(groups, ([source, rounds]) => [source, summarize(rounds, false)]));
     return totals;
 }
 
@@ -97,11 +103,12 @@ export class GameHistory {
             const history = [];
             let smoothed;
 
-            for (const { wordLimit, wpm } of this.games) {
-                if (wordLimit !== source) continue;
+            for (const game of this.games) {
+                if (game.wordLimit !== source) continue;
 
+                const { wpm } = game;
                 smoothed = smoothed === undefined ? wpm : (smoothed + wpm) / 2;
-                history.push({ wpm, smoothed });
+                history.push({ ...game, smoothed });
             }
             this.histories.set(source, history);
         }

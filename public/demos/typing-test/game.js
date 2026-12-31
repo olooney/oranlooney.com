@@ -1,6 +1,7 @@
 import { PRACTICE_COLUMNS, PRACTICE_KEY_ROWS, PRACTICE_SYMBOLS, practiceWeights, samplePracticeIndex } from './practice.js?v=14';
 import { PracticeTranscript } from './transcript.js?v=13';
-import { GameHistory } from './history.js?v=2';
+import { GameHistory } from './history.js?v=5';
+import { CodeGenerator } from './code-generator.js?v=4';
 
 // --- Gameplay ---
 const TITLE = 'Typing Test';
@@ -11,6 +12,8 @@ const PROMPT_THROB_SECONDS = 1.5;
 const KEYS_PER_WORD = 5;
 const LINE_TARGET_CHARS = 80;
 const LINE_FONT_SIZE = 16;
+const LINE_FONT = `${LINE_FONT_SIZE}px "SFMono-Regular", Consolas, Menlo, monospace`;
+const LINE_TEXT_INSET = 20;
 const STREAM_LOOKAHEAD_CHARS = LINE_TARGET_CHARS * 8;
 const WPM_BAR_MAX = 200;
 const WPM_TICK = 60;
@@ -76,6 +79,20 @@ function hasModifierKey(e) {
 
 function isPrintableKey(e) {
     return e.key.length === 1;
+}
+
+function formatDuration(seconds) {
+    const whole = Math.round(seconds);
+    const hours = Math.floor(whole / 3600);
+    const minutes = Math.floor(whole / 60) % 60;
+    const remainder = whole % 60;
+    const wholeMinutes = hours ? `${hours}h ${minutes}m` : `${minutes}m`;
+
+    return remainder ? `${wholeMinutes} ${remainder}s` : wholeMinutes;
+}
+
+function formatRate(value) {
+    return value === null ? '-' : `${(100 * value).toFixed(1)}%`;
 }
 
 function readSoundMuted() {
@@ -336,7 +353,7 @@ function containsPoint(bounds, x, y) {
     return x >= bounds.x && x <= bounds.x + bounds.width && y >= bounds.y && y <= bounds.y + bounds.height;
 }
 
-function drawCanvasButton(ctx, bounds, label, { selected = false, disabled = false, quiet = false, hovered = false } = {}) {
+function drawCanvasButton(ctx, bounds, label, { selected = false, disabled = false, quiet = false, hovered = false, textInset = 6 } = {}) {
     const { x, y, width, height } = bounds;
     const activeHover = hovered && !disabled;
 
@@ -350,7 +367,10 @@ function drawCanvasButton(ctx, bounds, label, { selected = false, disabled = fal
     ctx.font = quiet ? '14px monospace' : 'bold 14px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, x + width / 2, y + height / 2, width - 12);
+    const lines = label.split('\n');
+    lines.forEach((line, index) => {
+        ctx.fillText(line, x + width / 2, y + height / 2 + (index - (lines.length - 1) / 2) * 13, width - 2 * textInset);
+    });
     ctx.restore();
 }
 
@@ -393,8 +413,7 @@ class CanvasOptions {
         const buttons = rows.flatMap(row => {
             const rowTop = top;
             const disabled = !this.isEnabled(row);
-            const columns = row.breakAt ? Math.max(row.breakAt, row.choices.length - row.breakAt) : row.choices.length;
-            const buttonWidth = row.buttonWidth ?? (columns > 4 ? 98 : 114);
+            const buttonWidth = 134;
 
             labels.push({ text: row.label, y: rowTop + 16, disabled });
             top += row.breakAt ? 94 : 54;
@@ -507,15 +526,17 @@ class Game {
         this.practiceResult = null;
         this.transcript = new PracticeTranscript(result => { this.practiceResult = result; });
         this.history = new GameHistory();
+        this.codeGenerator = new CodeGenerator();
         this.options = new CanvasOptions([
             {
                 key: 'wordLimit',
                 label: 'Text source',
-                breakAt: 3,
+                breakAt: 4,
                 choices: [
                     { value: 0, label: 'Sentences' },
                     { value: 'hard-words', label: 'Hard words' },
                     { value: 'passwords', label: 'Passwords' },
+                    { value: 'code', label: 'Pseudocode' },
                     ...WORD_LIMITS.map(limit => ({ value: limit, label: `Top ${limit.toLocaleString('en-US')}` })),
                 ],
             },
@@ -534,7 +555,6 @@ class Game {
                 label: 'Duration',
                 defaultValue: 2,
                 choices: [
-                    { value: 10 / 60, label: '10 sec' },
                     { value: 30 / 60, label: '30 sec' },
                     ...[1, 2, 5].map(minutes => ({ value: minutes, label: `${minutes} min` })),
                 ],
@@ -542,15 +562,16 @@ class Game {
             {
                 key: 'keyboardSounds',
                 label: 'Keyboard Sounds',
-                breakAt: 3,
-                buttonWidth: 180,
+                breakAt: 4,
                 summary: false,
                 choices: [
                     { value: 'classic', label: 'Classic' },
-                    { value: 'ibm-buckling-spring', label: 'IBM Buckling Spring' },
+                    { value: 'ibm-buckling-spring', label: 'IBM Buckling\nSpring' },
                     { value: 'novelkeys-cream', label: 'NovelKeys Cream' },
                     { value: 'alps-skcm-blue', label: 'Alps SKCM Blue' },
-                    { value: 'everglide-crystal-purple', label: 'Everglide Crystal Purple' },
+                    { value: 'everglide-crystal-purple', label: 'Everglide\nCrystal Purple' },
+                    { value: 'kailh-box-navy', label: 'Kailh Box Navy' },
+                    { value: 'topre', label: 'Topre' },
                     { value: 'off', label: 'Off' },
                 ],
                 onSelect: pack => {
@@ -620,6 +641,13 @@ class Game {
 
         if (wordLimit === 'hard-words') return randomItem(this.hardWords);
         if (wordLimit === 'passwords') return passwordPrompt();
+        if (wordLimit === 'code') {
+            this.ctx.save();
+            this.ctx.font = LINE_FONT;
+            const capacity = Math.floor((this.width - LINE_TEXT_INSET * 2) / this.ctx.measureText('M').width);
+            this.ctx.restore();
+            return this.codeGenerator.line(Math.max(1, Math.min(LINE_TARGET_CHARS, capacity)));
+        }
 
         if (this.targetNextWord && this.isDynamicRound() && this.practiceResult) {
             const { model } = this.practiceResult;
@@ -733,7 +761,7 @@ class Game {
         const sentence = this.roundOptions.wordLimit ? this.randomWord() : this.sentenceAt(sentenceIndex);
 
         if (this.streamText.length > 0) {
-            this.streamText += ' ';
+            this.streamText += this.roundOptions.wordLimit === 'code' ? '\n' : ' ';
             this.streamSentenceIndexes.push(sentenceIndex - 1);
         }
 
@@ -753,7 +781,7 @@ class Game {
     skipSpaces(index) {
         this.ensureStreamLength(index);
 
-        while (index < this.streamText.length && this.streamText[index] === ' ') {
+        while (index < this.streamText.length && (this.streamText[index] === ' ' || this.streamText[index] === '\n')) {
             index++;
         }
 
@@ -763,6 +791,12 @@ class Game {
     lineRangeFrom(start) {
         start = this.skipSpaces(start);
         this.ensureStreamLength(start);
+
+        if (this.roundOptions.wordLimit === 'code') {
+            const end = this.streamText.indexOf('\n', start);
+
+            return { start, end, text: this.streamText.slice(start, end) };
+        }
 
         const wordPattern = /\S+/g;
         wordPattern.lastIndex = start;
@@ -1092,7 +1126,7 @@ class Game {
         }
 
         this.ctx.save();
-        this.ctx.font = `${fontSize}px "SFMono-Regular", Consolas, Menlo, monospace`;
+        this.ctx.font = LINE_FONT;
                         
         this.ctx.textBaseline = 'top';
 
@@ -1141,7 +1175,7 @@ class Game {
 
     cursorPositionForText(line, charIndex, x, y, fontSize, lineHeight) {
         this.ctx.save();
-        this.ctx.font = `${fontSize}px monospace`;
+        this.ctx.font = LINE_FONT;
 
         const maxX = this.width - x;
         let cursorX = x;
@@ -1180,7 +1214,7 @@ class Game {
         const panelY = 70;
         const panelW = this.width - panelX * 2;
         const panelH = 76;
-        const textInset = 20;
+        const textInset = LINE_TEXT_INSET;
 
         this.ctx.save();
         this.ctx.fillStyle = COLOR_PANEL;
@@ -1291,7 +1325,7 @@ class Game {
 
     progressSourceButtons() {
         const choices = this.options.rows.find(row => row.key === 'wordLimit').choices;
-        const step = 108;
+        const step = Math.min(108, Math.floor((this.width - 32) / choices.length));
         const left = (this.width - choices.length * step + 4) / 2;
 
         return choices.map((choice, index) => ({ ...choice, x: left + index * step, y: 100, width: step - 4, height: 24 }));
@@ -1312,9 +1346,11 @@ class Game {
 
         let lowest = Infinity;
         let highest = -Infinity;
-        for (const { wpm, smoothed } of history) {
+        let bestIndex = 0;
+        for (const [index, { wpm, smoothed }] of history.entries()) {
             lowest = Math.min(lowest, wpm, smoothed);
             highest = Math.max(highest, wpm, smoothed);
+            if (wpm > history[bestIndex].wpm) bestIndex = index;
         }
 
         const minimum = Math.max(0, Math.floor(lowest / 5) * 5 - 5);
@@ -1345,12 +1381,29 @@ class Game {
             else this.ctx.lineTo(x, yAt(point.smoothed));
         });
         this.ctx.stroke();
-        this.ctx.fillStyle = '#000000';
-        history.forEach((point, index) => {
+        let hoveredIndex = -1;
+        let nearestDistance = 64;
+        const drawPoint = (point, index, color) => {
+            const x = xAt(index);
+            const y = yAt(point.wpm);
+
+            this.ctx.fillStyle = color;
             this.ctx.beginPath();
-            this.ctx.arc(xAt(index), yAt(point.wpm), 3, 0, Math.PI * 2);
+            this.ctx.arc(x, y, 3, 0, Math.PI * 2);
             this.ctx.fill();
+            if (this.pointer) {
+                const distance = (this.pointer.x - x) ** 2 + (this.pointer.y - y) ** 2;
+
+                if (distance < nearestDistance) {
+                    hoveredIndex = index;
+                    nearestDistance = distance;
+                }
+            }
+        };
+        history.forEach((point, index) => {
+            if (index !== bestIndex) drawPoint(point, index, COLOR_TEXT);
         });
+        drawPoint(history[bestIndex], bestIndex, COLOR_GOOD);
         this.ctx.fillStyle = COLOR_DIM;
         this.ctx.textAlign = 'left';
         if (lastIndex) this.ctx.fillText('Game 1', left, bottom + 17);
@@ -1359,6 +1412,18 @@ class Game {
         this.ctx.textAlign = 'right';
         this.ctx.fillText(`${maximum} WPM`, left - 10, top);
         this.ctx.fillText(`${minimum} WPM`, left - 10, bottom);
+        if (hoveredIndex !== -1) {
+            const game = history[hoveredIndex];
+            const date = new Date(game.timestamp).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+            this.drawTooltip([
+                `Game ${hoveredIndex + 1}: ${date}`,
+                `Duration: ${formatDuration(game.duration)}`,
+                `WPM: ${game.wpm}`,
+                `Key error rate: ${formatRate(game.keyAttempts ? game.keyErrors / game.keyAttempts : null)}`,
+                `Word error rate: ${formatRate(game.wordAttempts ? game.wordErrors / game.wordAttempts : null)}`,
+            ].join('\n'), this.pointer.x, this.pointer.y);
+        }
     }
 
     drawPracticeBar(x, y, effect, { maximum = 0.4, centerline = true, heightLimit = 10, width = 24 } = {}) {
@@ -1518,23 +1583,33 @@ class Game {
         }
     }
 
-    drawPracticeTooltip(item, x, y) {
-        const percent = 100 * Math.expm1(item.effect.score);
-        const label = `${item.name}: ${percent >= 0 ? '+' : ''}${percent.toFixed(1)}% time (${item.effect.count} samples)`;
+    drawPracticeTooltip({ name, effect, unit = 'keystroke' }, x, y) {
+        const percent = 100 * Math.expm1(effect.score);
+        const label = [
+            name,
+            `${percent >= 0 ? '+' : ''}${percent.toFixed(1)}% time`,
+            `${effect.count} ${unit}${effect.count === 1 ? '' : 's'}`,
+        ].join('\n');
 
+        this.drawTooltip(label, x, y);
+    }
+
+    drawTooltip(label, x, y) {
         this.ctx.font = '14px monospace';
         this.ctx.textAlign = 'left';
 
-        const width = this.ctx.measureText(label).width + 16;
+        const lines = label.split('\n');
+        const width = Math.max(...lines.map(line => this.ctx.measureText(line).width)) + 16;
+        const height = 24 + (lines.length - 1) * 18;
         const left = Math.min(x + 12, this.width - width - 12);
-        const top = y - 30;
+        const top = Math.max(0, y - height - 6);
 
         this.ctx.fillStyle = COLOR_BG;
-        this.ctx.fillRect(left, top, width, 24);
+        this.ctx.fillRect(left, top, width, height);
         this.ctx.strokeStyle = COLOR_DIM;
-        this.ctx.strokeRect(left + 0.5, top + 0.5, width - 1, 23);
+        this.ctx.strokeRect(left + 0.5, top + 0.5, width - 1, height - 1);
         this.ctx.fillStyle = COLOR_TEXT;
-        this.ctx.fillText(label, left + 8, top + 12);
+        lines.forEach((line, index) => this.ctx.fillText(line, left + 8, top + 12 + index * 18));
     }
 
     drawPracticeOtherFactors(model) {
@@ -1558,8 +1633,8 @@ class Game {
             { x: 40, label: 'Position in word', items: ['first', 'middle', 'last'].map(value => [value, model.effects[`position:${value}`]]) },
             { x: 230, label: 'Word length', items: ['short', 'medium', 'long'].map(value => [value, model.effects[`size:${value}`]]) },
             { x: 400, label: 'Text Source', items: sources.map(({ label, value }) => [label, model.effects[`source:${value}`]]), barOffset: 115 },
-            { x: 560, label: 'Fastest', items: fastest, minimumWeight: 5, barOffset: 57, rowHeight: 24 },
-            { x: 680, label: 'Slowest', items: slowest, minimumWeight: 5, barOffset: 57, rowHeight: 24 },
+            { x: 560, label: 'Fastest', items: fastest, unit: 'pair', minimumWeight: 5, barOffset: 57, rowHeight: 24 },
+            { x: 680, label: 'Slowest', items: slowest, unit: 'pair', minimumWeight: 5, barOffset: 57, rowHeight: 24 },
             { x: 40, y: 285, label: 'Shift', items: shiftItems, barOffset: 170 },
         ];
         const items = [];
@@ -1589,7 +1664,7 @@ class Game {
                 const barOffset = column.barOffset ?? 130;
 
                 this.drawPracticeBar(column.x + barOffset, y, visibleEffect);
-                items.push({ name: `${column.label}: ${label}`, effect: visibleEffect,
+                items.push({ name: `${column.label}: ${label}`, effect: visibleEffect, unit: column.unit,
                     bounds: { x: column.x, y: y - rowHeight / 2, width: barOffset + 20, height: rowHeight } });
             });
         }
@@ -1618,23 +1693,14 @@ class Game {
 
     drawPracticeStats() {
         const { today, allTime } = this.history.stats();
-        const duration = seconds => {
-            const whole = Math.round(seconds);
-            const hours = Math.floor(whole / 3600);
-            const minutes = Math.floor(whole / 60) % 60;
-            const remainder = whole % 60;
-
-            return hours ? `${hours}h ${minutes}m ${remainder}s` : `${minutes}m ${remainder}s`;
-        };
-        const decimal = value => value === null ? '-' : value.toLocaleString('en-US', { maximumFractionDigits: 1 });
-        const rate = value => value === null ? '-' : `${(100 * value).toFixed(1)}%`;
+        const integer = value => value === null ? '-' : value.toLocaleString('en-US', { maximumFractionDigits: 0 });
         const rows = [
-            ['Duration', stats => duration(stats.duration)],
-            ['Standard words', stats => decimal(stats.words)],
-            ['Average WPM', stats => decimal(stats.average)],
-            ['Best WPM', stats => decimal(stats.best)],
-            ['Key error rate', stats => rate(stats.keyRate)],
-            ['Word error rate', stats => rate(stats.wordRate)],
+            ['Duration', stats => formatDuration(stats.duration)],
+            ['Keystrokes', stats => integer(stats.characters)],
+            ['Average WPM', stats => integer(stats.average)],
+            ['Best WPM', stats => integer(stats.best)],
+            ['Key error rate', stats => formatRate(stats.keyRate)],
+            ['Word error rate', stats => formatRate(stats.wordRate)],
         ];
         const columns = [[468, 'Today', today], [676, 'All time', allTime]];
 
@@ -1655,6 +1721,55 @@ class Game {
             this.ctx.fillStyle = COLOR_TEXT;
             for (const [x, , stats] of columns) this.ctx.fillText(format(stats), x, y);
         });
+        this.drawSourceTimeShares(columns, 179 + rows.length * 34, formatDuration, formatRate, integer);
+    }
+
+    drawSourceTimeShares(columns, centerY, duration, rate, integer) {
+        const shades = [0, 25, 50, 75, 12.5, 37.5, 62.5, 87.5];
+        const choices = this.options.rows.find(row => row.key === 'wordLimit').choices;
+
+        const width = 152;
+        const height = 14;
+        const y = centerY - height / 2;
+        let tooltip;
+
+        this.ctx.textAlign = 'left';
+        this.ctx.fillStyle = COLOR_DIM;
+        this.ctx.fillText('Top text sources', 100, centerY);
+        for (const [right, , stats] of columns) {
+            if (!stats.duration) {
+                this.ctx.textAlign = 'right';
+                this.ctx.fillStyle = COLOR_DIM;
+                this.ctx.fillText('-', right, centerY);
+                continue;
+            }
+
+            let x = right - width;
+            let elapsed = 0;
+            for (const [index, { value, label }] of choices.entries()) {
+                const source = stats.bySource.get(value);
+                if (!source?.duration) continue;
+
+                const seconds = source.duration;
+                elapsed += seconds;
+                const end = right - width + Math.round(width * elapsed / stats.duration);
+                if (end === x) continue;
+
+                const shade = shades[index];
+                this.ctx.fillStyle = `rgb(${shade}%, ${shade}%, ${shade}%)`;
+                this.ctx.fillRect(x, y, end - x, height);
+                if (this.pointer && this.pointer.x < end && containsPoint({ x, y, width: end - x, height }, this.pointer.x, this.pointer.y)) {
+                    tooltip = [
+                        `${label}: ${duration(seconds)} (${rate(seconds / stats.duration)})`,
+                        `Average WPM: ${integer(source.average)}`,
+                        `Key error rate: ${rate(source.keyRate)}`,
+                        `Word error rate: ${rate(source.wordRate)}`,
+                    ].join('\n');
+                }
+                x = end;
+            }
+        }
+        if (tooltip) this.drawTooltip(tooltip, this.pointer.x, this.pointer.y);
     }
 
     drawAnalysis() {
@@ -1670,7 +1785,7 @@ class Game {
             this.drawPracticeStats();
         } else if (this.analysisTab === 'Progress') {
             for (const button of this.progressSourceButtons()) {
-                this.drawButton(button, button.label, { selected: this.progressSource === button.value });
+                this.drawButton(button, button.label, { selected: this.progressSource === button.value, textInset: 4 });
             }
             this.drawPracticeTrend(this.history.progress(this.progressSource));
         } else if (this.transcript.busy) {
@@ -1767,6 +1882,7 @@ class Game {
             case 'hard-words':
                 return { ready: this.hardWords.length > 0, failed: this.hardWordLoadError, name: 'hard words' };
             case 'passwords':
+            case 'code':
                 return { ready: true };
             default:
                 return { ready: this.commonWords.length > 0, failed: this.wordLoadError, name: 'words' };
