@@ -1583,15 +1583,13 @@ class Game {
         }
     }
 
-    drawPracticeTooltip({ name, effect, unit = 'keystroke' }, x, y) {
+    drawPracticeTooltip({ name, effect, unit = 'keystroke', seconds }, x, y) {
         const percent = 100 * Math.expm1(effect.score);
-        const label = [
-            name,
-            `${percent >= 0 ? '+' : ''}${percent.toFixed(1)}% time`,
-            `${effect.count} ${unit}${effect.count === 1 ? '' : 's'}`,
-        ].join('\n');
+        const lines = [name, `${percent >= 0 ? '+' : ''}${percent.toFixed(1)}% time`];
+        if (unit) lines.push(`${effect.count} ${unit}${effect.count === 1 ? '' : 's'}`);
+        if (seconds !== undefined) lines.push(`Time spent: ${formatDuration(seconds)}`);
 
-        this.drawTooltip(label, x, y);
+        this.drawTooltip(lines.join('\n'), x, y);
     }
 
     drawTooltip(label, x, y) {
@@ -1629,13 +1627,16 @@ class Game {
         const fastest = letterPairs.filter(([, effect]) => effect.score < 0).slice(0, 10);
         const slowest = letterPairs.filter(([, effect]) => effect.score > 0).reverse().slice(0, 10);
         const sources = this.options.rows.find(row => row.key === 'wordLimit').choices;
+        const { allTime } = this.history.stats();
+        const sourceItems = sources.map(({ label, value }) => [label, model.effects[`source:${value}`],
+            allTime.bySource.get(value)?.duration ?? 0]);
         const columns = [
-            { x: 40, label: 'Position in word', items: ['first', 'middle', 'last'].map(value => [value, model.effects[`position:${value}`]]) },
-            { x: 230, label: 'Word length', items: ['short', 'medium', 'long'].map(value => [value, model.effects[`size:${value}`]]) },
-            { x: 400, label: 'Text Source', items: sources.map(({ label, value }) => [label, model.effects[`source:${value}`]]), barOffset: 115 },
+            { x: 40, label: 'Position in word', unit: null, items: ['first', 'middle', 'last'].map(value => [value, model.effects[`position:${value}`]]) },
+            { x: 230, label: 'Word length', unit: null, items: ['short', 'medium', 'long'].map(value => [value, model.effects[`size:${value}`]]) },
+            { x: 400, label: 'Text source', items: sourceItems, barOffset: 115 },
             { x: 560, label: 'Fastest', items: fastest, unit: 'pair', minimumWeight: 5, barOffset: 57, rowHeight: 24 },
             { x: 680, label: 'Slowest', items: slowest, unit: 'pair', minimumWeight: 5, barOffset: 57, rowHeight: 24 },
-            { x: 40, y: 285, label: 'Shift', items: shiftItems, barOffset: 170 },
+            { x: 40, y: 285, label: 'Shift', items: shiftItems, unit: null, barOffset: 170 },
         ];
         const items = [];
 
@@ -1655,7 +1656,7 @@ class Game {
             if (!column.items.length) this.ctx.fillText('Not enough data', column.x, top + 33, 108);
             const rowHeight = column.rowHeight ?? 28;
 
-            column.items.forEach(([label, effect], index) => {
+            column.items.forEach(([label, effect, seconds], index) => {
                 const y = top + 33 + index * rowHeight;
                 const visibleEffect = effect?.weight >= (column.minimumWeight ?? 18) ? effect : null;
 
@@ -1664,7 +1665,7 @@ class Game {
                 const barOffset = column.barOffset ?? 130;
 
                 this.drawPracticeBar(column.x + barOffset, y, visibleEffect);
-                items.push({ name: `${column.label}: ${label}`, effect: visibleEffect, unit: column.unit,
+                items.push({ name: `${column.label}: ${label}`, effect: visibleEffect, unit: column.unit, seconds,
                     bounds: { x: column.x, y: y - rowHeight / 2, width: barOffset + 20, height: rowHeight } });
             });
         }
@@ -1695,7 +1696,7 @@ class Game {
         const { today, allTime } = this.history.stats();
         const integer = value => value === null ? '-' : value.toLocaleString('en-US', { maximumFractionDigits: 0 });
         const rows = [
-            ['Duration', stats => formatDuration(stats.duration)],
+            ['Time spent', stats => formatDuration(stats.duration)],
             ['Keystrokes', stats => integer(stats.characters)],
             ['Average WPM', stats => integer(stats.average)],
             ['Best WPM', stats => integer(stats.best)],
