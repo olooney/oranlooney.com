@@ -531,6 +531,20 @@ thou none / of the two discernest."
 <br>&mdash;Piet Hein
 
 
+"It takes a thousand men to invent a telegraph, or a steam engine, or a
+phonograph, or a photograph, or a telephone or any other important thing&mdash;and
+the last man gets the credit and we forget the others. He added his little
+mite&mdash;that is all he did. These object lessons should teach us that
+ninety-nine parts of all things that proceed from the intellect are plagiarisms,
+pure and simple; and the lesson ought to make us modest. But nothing can do
+that."
+<br>&mdash;Mark Twain
+
+
+"If I have seen further it is by standing on the shoulders of Giants."
+<br>&mdash;Isaac Newton
+
+
 "You think you know when you can learn, are more sure when you can write, even
 more when you can teach, but certain when you can program."
 <br>&mdash;Alan J. Perlis
